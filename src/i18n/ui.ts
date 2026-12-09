@@ -15,6 +15,8 @@ export const ROUTES = {
   aiRemote: '/services/ai-remote',
   venue: '/services/venue',
   international: '/services/international',
+  /** 遊遊自有產品（三語） */
+  products: '/products',
   about: '/about',
   cases: '/cases',
   insights: '/insights',

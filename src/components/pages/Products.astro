@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../PageHero.astro';
+import CTABand from '../CTABand.astro';
+import Icon from '../Icon.astro';
+import { getLang, localizePath } from '../../i18n/utils';
+import { ROUTES } from '../../i18n/ui';
+import { products, productLabels } from '../../data/products';
+
+const lang = getLang(Astro.currentLocale);
+const lp = (p: string) => localizePath(p, lang);
+const href = (url: string, external: boolean) => (external ? url : lp(url));
+const L = productLabels[lang];
+
+const c = {
+  zh: {
+    eyebrow: '自有產品',
+    title: '遊遊自己開發、自己在用的產品',
+    lead: '除了顧問與系統開發，遊遊也自己維運幾項產品。它們先在遊遊與合作夥伴的日常工作裡用過，再開放給客戶。',
+    meta: '遊遊自有產品：遊遊愛馬仕 AI 工作空間、遊遊簽電子簽署、遊遊短網址 go.twouring.com、Ackbird 亞洲供應商訂單追蹤。',
+    priceLabel: '價格',
+  },
+  en: {
+    eyebrow: 'Our products',
+    title: 'Products Twouring builds and uses itself',
+    lead: 'Besides consulting and software engineering, Twouring runs a few products of its own. Each one is used in our own day-to-day work before we open it to clients.',
+    meta: 'Twouring products: Twouring Hermes AI workspace, Twouring Sign e-signature, Twouring Go short links on go.twouring.com, and Ackbird supplier follow-up in Asia.',
+    priceLabel: 'Pricing',
+  },
+  ja: {
+    eyebrow: '自社プロダクト',
+    title: 'Twouring が自社で開発し、自ら使っているプロダクト',
+    lead: 'コンサルティングとシステム開発に加え、Twouring は自社プロダクトも運用しています。いずれも社内やパートナーの日常業務で使ってから、お客様に公開しています。',
+    meta: 'Twouring の自社プロダクト：AIワークスペース Twouring Hermes、電子署名 Twouring Sign、短縮URL go.twouring.com、アジアのサプライヤー追跡 Ackbird。',
+    priceLabel: '料金',
+  },
+}[lang];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: products.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'SoftwareApplication',
+        name: p.text[lang].name,
+        description: p.text[lang].desc,
+        url: p.external ? p.url : `https://www.twouring.com${lp(p.url)}`,
+        applicationCategory: 'BusinessApplication',
+        provider: { '@type': 'Organization', name: 'Twouring 遊遊' },
+      },
+    })),
+  },
+];
+---
+<BaseLayout title={{ zh: '產品', en: 'Products', ja: 'プロダクト' }[lang]} description={c.meta} path={ROUTES.products} jsonLd={jsonLd}>
+  <PageHero eyebrow={c.eyebrow} title={c.title} lead={c.lead} crumbs={[{ label: L.group }]} />
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid--2 prod-grid">
+        {products.map((p) => {
+          const d = p.text[lang];
+          return (
+            <article class="card prod-card" id={p.slug}>
+              <div class="prod-head">
+                <span class="prod-icon"><Icon name={p.icon} size={26} /></span>
+                <div>
+                  <h2>{d.name}</h2>
+                  <p class="prod-tagline">{d.tagline}</p>
+                </div>
+              </div>
+              <p class="prod-desc">{d.desc}</p>
+              <ul class="prod-features" role="list">
+                {d.features.map((f) => (<li><Icon name="check" size={16} /> {f}</li>))}
+              </ul>
+              <p class="prod-price"><span>{c.priceLabel}</span>{d.price}</p>
+              <div class="prod-actions">
+                <a
+                  class="btn btn--primary"
+                  href={href(p.url, p.external)}
+                  target={p.external ? '_blank' : undefined}
+                  rel={p.external ? 'noopener' : undefined}
+                  data-cta={`product_${p.slug}`}
+                >{d.cta} <Icon name="arrow" size={18} /></a>
+                {p.secondary && (
+                  <a
+                    class="btn btn--ghost"
+                    href={href(p.secondary.url, p.secondary.external)}
+                    target={p.secondary.external ? '_blank' : undefined}
+                    rel={p.secondary.external ? 'noopener' : undefined}
+                    data-cta={`product_${p.slug}_secondary`}
+                  >{p.secondary.label[lang]}</a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <CTABand />
+</BaseLayout>
+
+<style>
+  .prod-grid { gap: 1.2rem; }
+  .prod-card { display: flex; flex-direction: column; gap: 0.8rem; scroll-margin-top: 90px; }
+  .prod-head { display: flex; gap: 0.9rem; align-items: center; }
+  .prod-icon { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: var(--radius); background: var(--grad-soft); color: var(--c-accent-strong); }
+  .prod-head h2 { font-size: var(--fs-500, 1.4rem); }
+  .prod-tagline { color: var(--c-muted); font-weight: 600; }
+  .prod-desc { color: var(--c-ink); }
+  .prod-features { display: grid; gap: 0.4rem; }
+  .prod-features li { display: flex; gap: 0.45rem; align-items: flex-start; font-size: 0.94rem; }
+  .prod-price { display: grid; gap: 0.1rem; padding: 0.7rem 0.9rem; background: var(--c-surface-warm); border-radius: var(--radius); font-weight: 700; color: var(--c-ink-strong); }
+  .prod-price span { font-size: 0.78rem; font-weight: 700; color: var(--c-muted); }
+  .prod-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: auto; }
+</style>

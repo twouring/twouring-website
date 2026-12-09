@@ -3,6 +3,7 @@ import { getLang, localizePath, switchLocaleHref, isActivePath, LOCALES, LOCALE_
 import { useUI, ROUTES, SERVICE_GROUPS } from '../i18n/ui';
 import { company } from '../i18n/company';
 import { insights } from '../data/insights';
+import { products, productLabels } from '../data/products';
 
 const lang = getLang(Astro.currentLocale);
 const t = useUI(lang);
@@ -24,6 +25,8 @@ const serviceGroups = {
   en: { enterprise: 'Enterprise solutions', government: 'Government & cities', place: 'Venues & international' },
   ja: { enterprise: '企業向けソリューション', government: '自治体・地域', place: '拠点・国際交流' },
 }[lang];
+const PL = productLabels[lang];
+const prodHref = (p: (typeof products)[number]) => (p.external ? p.url : lp(p.url));
 const resourceLabels = {
   zh: { pricing: '遊遊愛馬仕方案與價格', webinar: '線上說明會' },
   en: { pricing: 'Twouring Hermes pricing', webinar: 'Online briefings' },
@@ -80,6 +83,21 @@ const a11y = {
               ))}
             </div>
             <a class="mega-all" href={lp(ROUTES.services)}>{t.nav.servicesOverview} →</a>
+          </div>
+        </li>
+        <li class="has-menu">
+          <a href={lp(ROUTES.products)} class:list={['nav-link', { 'is-active': active(ROUTES.products) }]} aria-current={active(ROUTES.products) ? 'page' : undefined} aria-haspopup="true">
+            {{ zh: '產品', en: 'Products', ja: 'プロダクト' }[lang]}
+            <svg class="caret" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <div class="mega mega--small mega--products">
+            {products.map((p) => (
+              <a class="mega-item" href={prodHref(p)} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined} data-cta={`nav_product_${p.slug}`}>
+                <span class="mega-title">{p.text[lang].name}</span>
+                <span class="mega-desc">{p.text[lang].tagline}</span>
+              </a>
+            ))}
+            <a class="mega-all" href={lp(ROUTES.products)}>{PL.overview} →</a>
           </div>
         </li>
         <li><a href={lp(ROUTES.cases)} class:list={['nav-link', { 'is-active': active(ROUTES.cases) }]} aria-current={active(ROUTES.cases) ? 'page' : undefined}>{t.nav.cases}</a></li>
@@ -141,6 +159,13 @@ const a11y = {
           </>
         ))}
         <li><a href={lp(ROUTES.services)} class="m-all">{t.nav.servicesOverview} →</a></li>
+      </ul>
+      <p class="m-group-label">{PL.group}</p>
+      <ul class="m-services">
+        {products.map((p) => (
+          <li><a href={prodHref(p)} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined} data-cta={`nav_product_${p.slug}_m`}><strong>{p.text[lang].name}</strong><span>{p.text[lang].tagline}</span></a></li>
+        ))}
+        <li><a href={lp(ROUTES.products)} class="m-all">{PL.overview} →</a></li>
       </ul>
       <ul class="m-links">
         <li><a href={lp(ROUTES.cases)} aria-current={active(ROUTES.cases) ? 'page' : undefined}>{t.nav.cases}</a></li>
@@ -215,6 +240,7 @@ const a11y = {
   .mega-desc { font-size: 0.85rem; color: var(--c-muted); }
   .mega-all { grid-column: 1 / -1; padding: 0.75em 0.7em 0 0.7em; font-weight: 700; font-family: var(--font-head); color: var(--c-accent-strong); border-top: 1px solid var(--c-line); margin-top: 0.1rem; }
   .mega--small .mega-all { grid-column: auto; }
+  .mega--products { width: min(320px, calc(100vw - 2rem)); }
 
   .header-actions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
   .lang-menu { position: relative; }

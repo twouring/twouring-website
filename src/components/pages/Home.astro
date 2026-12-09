@@ -10,6 +10,7 @@ import { services } from '../../data/services';
 import { homeFaq, faqJsonLd } from '../../data/faq';
 import { trackStats, milestones, engagements } from '../../data/trackRecord';
 import ProgramsSection from '../ProgramsSection.astro';
+import { products, productLabels } from '../../data/products';
 
 const lang = getLang(Astro.currentLocale);
 const t = useUI(lang);
@@ -418,6 +419,27 @@ import WebinarPromo from '../WebinarPromo.astro';
     </div>
   </section>
 
+  <!-- 自有產品 -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{productLabels[lang].group}</p>
+        <h2>{productLabels[lang].groupLead}</h2>
+      </div>
+      <div class="grid grid--4 entry-grid">
+        {products.map((p) => (
+          <a class="card card--link entry-card" href={p.external ? p.url : lp(p.url)} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined} data-cta={`home_product_${p.slug}`}>
+            <span class="entry-icon"><Icon name={p.icon} size={26} /></span>
+            <h4>{p.text[lang].name}</h4>
+            <p>{p.text[lang].tagline}</p>
+            <span class="entry-go">{p.text[lang].cta} <Icon name="arrow" size={18} /></span>
+          </a>
+        ))}
+      </div>
+      <p class="products-all"><a href={lp(ROUTES.products)}>{productLabels[lang].overview} →</a></p>
+    </div>
+  </section>
+
   <!-- 為什麼是遊遊 -->
   <section class="section">
     <div class="container">
@@ -631,4 +653,6 @@ import WebinarPromo from '../WebinarPromo.astro';
   @media (max-width: 600px) {
     .method-steps { grid-template-columns: 1fr; }
   }
+  .products-all { margin-top: 1.2rem; font-family: var(--font-head); font-weight: 700; }
+  .products-all a { color: var(--c-accent-strong); }
 </style>

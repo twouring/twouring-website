@@ -3,6 +3,7 @@ import { getLang, localizePath } from '../i18n/utils';
 import { useUI, ROUTES, SERVICE_GROUPS } from '../i18n/ui';
 import { company } from '../i18n/company';
 import { programs, programsLabel } from '../data/programs';
+import { products, productLabels } from '../data/products';
 
 const lang = getLang(Astro.currentLocale);
 const t = useUI(lang);
@@ -46,7 +47,12 @@ const year = new Date().getFullYear(); // 建置時求值
     </nav>
 
     <nav class="footer-col" aria-label={t.footer.companyTitle}>
-      <h2>{t.footer.companyTitle}</h2>
+      <h2>{productLabels[lang].group}</h2>
+      <ul role="list" class="footer-products">
+        {products.map((p) => (<li><a href={p.external ? p.url : lp(p.url)} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined}>{p.text[lang].name}</a></li>))}
+        <li><a class="footer-all-services" href={lp(ROUTES.products)}>{productLabels[lang].overview} →</a></li>
+      </ul>
+      <h2 class="footer-h2-gap">{t.footer.companyTitle}</h2>
       <ul role="list">
         <li><a href={lp(ROUTES.about)}>{t.nav.about}</a></li>
         <li><a href={lp(ROUTES.cases)}>{t.nav.cases}</a></li>
@@ -103,6 +109,8 @@ const year = new Date().getFullYear(); // 建置時求值
 
   .footer-col h2 { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; margin-bottom: 1rem; font-family: var(--font-head); }
   .footer-col ul { display: grid; gap: 0.6rem; }
+  .footer-h2-gap { margin-top: 1.6rem; }
+  .footer-products .footer-all-services { margin-top: 0.2rem; }
   .footer-service-group + .footer-service-group { margin-top: 1rem; }
   .footer-service-group h3 { color: #e4e7ea; font-size: 0.78rem; font-family: var(--font-head); margin-bottom: 0.5rem; }
   .footer-all-services { display: inline-block; margin-top: 1rem; color: var(--c-accent-2) !important; font-family: var(--font-head); font-weight: 700; }

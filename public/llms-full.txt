@@ -46,6 +46,13 @@ Client: 臺東縣政府. Public contract award: NTD 2,400,000. Twouring role: co
 - Nomad-friendly venues: internationalisation for stays, cafés and districts; Nomad Ready is the method name.
 - International visits: Taiwan business delegation and startup visit design (not travel agency booking).
 
+## Products (built and run by Twouring)
+- Products overview: https://www.twouring.com/products/
+- 遊遊愛馬仕 Twouring Hermes: dedicated AI workspace subscription for companies (own tenant, nine operations assistants, boards, schedules, browser agent, AI model usage included). From NT$6,000/month incl. tax for 3 users. https://www.twouring.com/services/hermes/
+- 遊遊簽 Twouring Sign: online e-signature service. Signers need no account; PDF digital signature with keys in a cloud HSM, trusted timestamps, full audit trail, MCP endpoint for AI assistants. Open sign-up. https://sign.twouring.com/ (verification: https://sign.twouring.com/trust/)
+- 遊遊短網址 Twouring Go: short links on go.twouring.com with click counts. Currently created by the Twouring team for clients and partners.
+- Ackbird: supplier follow-up for US importers; contacts factories in Taiwan, Japan and Vietnam by phone, fax and email and sends a daily PO status report. Free 30-day trial. https://ackbird.twouring.com/
+
 ## Lead advisor
 
 Kai Hsu (徐愷, KK) is founder and lead advisor. B.S. Computer Science, National Taiwan University; 15 years building software; former VP of Engineering at MoBagel (2014–2018); co-founder and CTO of Jiangshuo (2018); founder of Adata (2020) and Yan-Wen-Zi (2023); AWS Certified Solutions Architect – Associate; speaker at PyCon Taiwan and PyCon JP 2019 (Tokyo, in English); corporate trainer for Chunghwa Telecom and III; 1st place at Microsoft GCR Startup Hackfest and 6th worldwide at the Salesforce $1M Hackathon. Also Chair of the Taiwan Digital Nomad Association and Executive Director of the NDC Nomad Taiwan Office (personal roles, not Twouring clients). He scopes every engagement; day-to-day delivery is by the project team.
