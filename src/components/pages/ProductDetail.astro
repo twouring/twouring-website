@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../PageHero.astro';
+import CTABand from '../CTABand.astro';
+import FaqSection from '../FaqSection.astro';
+import Icon from '../Icon.astro';
+import { getLang, localizePath } from '../../i18n/utils';
+import { ROUTES } from '../../i18n/ui';
+import { productBySlug, productLabels, LINKS_ENDPOINT, type ProductSlug } from '../../data/products';
+
+interface Props { slug: ProductSlug }
+const { slug } = Astro.props;
+const lang = getLang(Astro.currentLocale);
+const lp = (p: string) => localizePath(p, lang);
+const p = productBySlug(slug);
+const d = p.text[lang];
+const L = productLabels[lang];
+
+const c = {
+  zh: { price: '價格', who: '適合誰', how: '怎麼用', faq: '常見問題', url: '長網址', slug: '自訂代碼（選填）', slugPh: '留空自動產生', create: '建立短網址', copy: '複製', copied: '已複製', working: '建立中…', fail: '建立失敗，請稍後再試。', done: '短網址已建立：' },
+  en: { price: 'Pricing', who: 'Who it’s for', how: 'How it works', faq: 'FAQ', url: 'Long link', slug: 'Custom code (optional)', slugPh: 'Leave blank for a random code', create: 'Create short link', copy: 'Copy', copied: 'Copied', working: 'Creating…', fail: 'Something went wrong. Please try again.', done: 'Your short link:' },
+  ja: { price: '料金', who: 'こんな方に', how: '使い方', faq: 'よくある質問', url: '長いURL', slug: '任意のコード（省略可）', slugPh: '空欄で自動生成', create: '短縮URLを作成', copy: 'コピー', copied: 'コピーしました', working: '作成中…', fail: '作成できませんでした。しばらくしてから再度お試しください。', done: '短縮URL：' },
+}[lang];
+
+const appHref = p.appUrl ? (p.appExternal ? p.appUrl : lp(p.appUrl)) : '#create';
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: d.name,
+  description: d.desc,
+  applicationCategory: 'BusinessApplication',
+  url: `https://www.twouring.com${lp(p.page)}`,
+  offers: d.price === '免費' || d.price === 'Free' || d.price === '無料' ? { '@type': 'Offer', price: '0', priceCurrency: 'TWD' } : undefined,
+  provider: { '@type': 'Organization', name: 'Twouring 遊遊', url: 'https://www.twouring.com/' },
+}];
+---
+<BaseLayout title={`${d.name}｜${d.tagline}`} description={d.desc} path={p.page} jsonLd={jsonLd}>
+  <PageHero eyebrow={L.group} title={d.name} lead={d.lead} crumbs={[{ label: L.group, path: ROUTES.products }, { label: d.name }]}>
+    <p class="prod-tagline">{d.tagline}</p>
+    <div class="prod-actions">
+      <a class="btn btn--primary" href={appHref} target={p.appExternal ? '_blank' : undefined} rel={p.appExternal ? 'noopener' : undefined} data-cta={`product_${slug}_app`}>{d.appCta} <Icon name="arrow" size={18} /></a>
+      {p.secondary && (
+        <a class="btn btn--ghost" href={p.secondary.external ? p.secondary.url : lp(p.secondary.url)} target={p.secondary.external ? '_blank' : undefined} rel={p.secondary.external ? 'noopener' : undefined} data-cta={`product_${slug}_secondary`}>{p.secondary.label[lang]}</a>
+      )}
+    </div>
+    <p class="prod-price"><span>{c.price}</span>{d.price}</p>
+  </PageHero>
+
+  {!p.appUrl && (
+    <section class="section" id="create">
+      <div class="container">
+        <form class="card golink" id="golink-form" data-endpoint={LINKS_ENDPOINT} data-msg={JSON.stringify({ working: c.working, fail: c.fail, create: c.create, copied: c.copied, copy: c.copy })} novalidate>
+          <label for="gl-url">{c.url}</label>
+          <input id="gl-url" name="target_url" type="url" inputmode="url" required placeholder="https://" autocomplete="off" />
+          <label for="gl-slug">{c.slug}</label>
+          <div class="golink-slug"><span>go.twouring.com/</span><input id="gl-slug" name="slug" type="text" pattern="[a-z0-9][a-z0-9-]{3,62}" placeholder={c.slugPh} autocomplete="off" autocapitalize="off" spellcheck="false" /></div>
+          <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button class="btn btn--primary" type="submit" data-cta="product_go_create">{c.create}</button>
+          <p class="golink-error" role="alert" hidden></p>
+          <div class="golink-result" hidden>
+            <p>{c.done}</p>
+            <div class="golink-out"><a target="_blank" rel="noopener"></a><button class="btn btn--ghost" type="button">{c.copy}</button></div>
+          </div>
+        </form>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="container prod-body">
+      <div>
+        <h2>{c.who}</h2>
+        <ul class="prod-list" role="list">{d.who.map((w) => (<li><Icon name="check" size={18} /> {w}</li>))}</ul>
+        <ul class="prod-list prod-features" role="list">{d.features.map((f) => (<li><Icon name="spark" size={18} /> {f}</li>))}</ul>
+      </div>
+      <div>
+        <h2>{c.how}</h2>
+        <ol class="prod-steps" role="list">
+          {d.steps.map((s, i) => (<li><span class="n">{i + 1}</span><div><h3>{s.t}</h3><p>{s.d}</p></div></li>))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <FaqSection title={c.faq} items={d.faq} />
+  <CTABand />
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('golink-form') as HTMLFormElement | null;
+  if (form) {
+    const msg = JSON.parse(form.dataset.msg || '{}');
+    const err = form.querySelector('.golink-error') as HTMLElement;
+    const res = form.querySelector('.golink-result') as HTMLElement;
+    const out = res.querySelector('a') as HTMLAnchorElement;
+    const copyBtn = res.querySelector('button') as HTMLButtonElement;
+    const submit = form.querySelector('button[type=submit]') as HTMLButtonElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true; res.hidden = true;
+      const fd = new FormData(form);
+      const body = { target_url: String(fd.get('target_url') || '').trim(), slug: String(fd.get('slug') || '').trim().toLowerCase(), website: String(fd.get('website') || '') };
+      submit.disabled = true; submit.textContent = msg.working;
+      try {
+        const r = await fetch(form.dataset.endpoint || '', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.url) throw new Error(typeof j.error === 'string' && j.error ? j.error : msg.fail);
+        out.href = j.url; out.textContent = j.url; copyBtn.textContent = msg.copy; res.hidden = false;
+        (window as any).gtag?.('event', 'golink_created');
+      } catch (x) {
+        // 網路錯誤（TypeError: Failed to fetch）不顯示瀏覽器原文，改用在地化訊息
+        err.textContent = x instanceof TypeError ? msg.fail : (x as Error).message || msg.fail; err.hidden = false;
+      } finally {
+        submit.disabled = false; submit.textContent = msg.create;
+      }
+    });
+    copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(out.href); copyBtn.textContent = msg.copied; } catch { /* 不支援剪貼簿時使用者可手動複製 */ }
+    });
+  }
+</script>
+
+<style>
+  .prod-tagline { font-weight: 700; color: var(--c-ink-strong); margin-top: 0.6rem; }
+  .prod-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
+  .prod-price { display: inline-grid; gap: 0.1rem; margin-top: 1rem; padding: 0.6rem 0.9rem; background: #fff; border-radius: var(--radius); font-weight: 700; color: var(--c-ink-strong); }
+  .prod-price span { font-size: 0.78rem; color: var(--c-muted); }
+  .prod-body { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  .prod-body h2 { margin-bottom: 1rem; }
+  .prod-list { display: grid; gap: 0.6rem; }
+  .prod-list li { display: flex; gap: 0.5rem; align-items: flex-start; }
+  .prod-features { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--c-line); }
+  .prod-steps { display: grid; gap: 0.9rem; }
+  .prod-steps li { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem; align-items: start; }
+  .prod-steps .n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--grad-brand); color: #fff; font-family: var(--font-head); font-weight: 800; }
+  .prod-steps h3 { font-size: var(--fs-400); }
+  .prod-steps p { color: var(--c-muted); margin-top: 0.2rem; }
+  .golink { max-width: 640px; margin: 0 auto; display: grid; gap: 0.5rem; }
+  .golink label { font-weight: 700; margin-top: 0.4rem; }
+  .golink input[type=url], .golink-slug { width: 100%; border: 1.5px solid var(--c-line-strong); border-radius: var(--radius); background: #fff; font: inherit; }
+  .golink input[type=url] { padding: 0.75em 0.9em; }
+  .golink-slug { display: flex; align-items: center; overflow: hidden; }
+  .golink-slug span { padding: 0.75em 0 0.75em 0.9em; color: var(--c-muted); white-space: nowrap; }
+  .golink-slug input { flex: 1; min-width: 0; border: 0; padding: 0.75em 0.9em 0.75em 0.1em; font: inherit; background: transparent; }
+  .golink-slug:focus-within, .golink input[type=url]:focus { border-color: var(--c-accent); outline: none; }
+  .golink .btn[type=submit] { margin-top: 0.8rem; justify-self: start; }
+  .golink .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .golink-error { color: var(--c-accent-strong); font-weight: 700; }
+  .golink-result { margin-top: 0.6rem; padding: 0.9rem 1rem; background: var(--c-surface-warm); border-radius: var(--radius); }
+  .golink-out { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.3rem; }
+  .golink-out a { font-family: var(--font-head); font-weight: 800; font-size: 1.15rem; color: var(--c-accent-strong); word-break: break-all; }
+  @media (max-width: 760px) { .prod-body { grid-template-columns: 1fr; } }
+</style>

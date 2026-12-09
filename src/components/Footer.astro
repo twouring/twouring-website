@@ -49,7 +49,7 @@ const year = new Date().getFullYear(); // 建置時求值
     <nav class="footer-col" aria-label={t.footer.companyTitle}>
       <h2>{productLabels[lang].group}</h2>
       <ul role="list" class="footer-products">
-        {products.map((p) => (<li><a href={p.external ? p.url : lp(p.url)} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined}>{p.text[lang].name}</a></li>))}
+        {products.map((p) => (<li><a href={lp(p.page)}>{p.text[lang].name}</a></li>))}
         <li><a class="footer-all-services" href={lp(ROUTES.products)}>{productLabels[lang].overview} →</a></li>
       </ul>
       <h2 class="footer-h2-gap">{t.footer.companyTitle}</h2>

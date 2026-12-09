@@ -20,9 +20,9 @@
 ## Products
 - [遊遊產品總覽](https://www.twouring.com/products/): 遊遊自己開發、維運的產品
 - [遊遊愛馬仕 AI 工作空間](https://www.twouring.com/services/hermes/): 企業專屬 AI 工作團隊訂閱，含稅月費 NT$6,000 起
-- [遊遊簽](https://sign.twouring.com/): 線上電子簽署；簽署人免註冊、PDF 數位簽章（金鑰存放於雲端 HSM）、時間戳與稽核紀錄、支援 MCP；開放註冊
-- [遊遊短網址](https://www.twouring.com/products/#go): go.twouring.com 短網址與點擊統計；目前由遊遊團隊代客戶與合作夥伴建立
-- [Ackbird](https://ackbird.twouring.com/): 替美國進口商追蹤台灣、日本、越南工廠的採購單交期，每日報告，30 天免費試用
+- [遊遊簽](https://www.twouring.com/products/sign/): 免費線上電子簽署（https://sign.twouring.com/）；簽署人免註冊、PDF 數位簽章（金鑰存放於雲端 HSM）、時間戳與稽核紀錄、支援 MCP；免費、開放註冊
+- [遊遊短網址](https://www.twouring.com/products/go/): go.twouring.com 短網址，免費、免登入，在介紹頁直接建立
+- [Ackbird](https://www.twouring.com/products/ackbird/): 替美國進口商追蹤台灣、日本、越南工廠的採購單交期，每日報告，30 天免費試用
 
 ## Work
 - [花蓮雲基地營運推廣計畫](https://www.twouring.com/cases/hualien-cloud-base/): 花蓮縣政府得標案；公開契約金額 NTD 5,880,000

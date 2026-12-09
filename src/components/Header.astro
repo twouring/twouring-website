@@ -26,7 +26,7 @@ const serviceGroups = {
   ja: { enterprise: '企業向けソリューション', government: '自治体・地域', place: '拠点・国際交流' },
 }[lang];
 const PL = productLabels[lang];
-const prodHref = (p: (typeof products)[number]) => (p.external ? p.url : lp(p.url));
+const prodHref = (p: (typeof products)[number]) => lp(p.page);
 const resourceLabels = {
   zh: { pricing: '遊遊愛馬仕方案與價格', webinar: '線上說明會' },
   en: { pricing: 'Twouring Hermes pricing', webinar: 'Online briefings' },
@@ -92,7 +92,7 @@ const a11y = {
           </a>
           <div class="mega mega--small mega--products">
             {products.map((p) => (
-              <a class="mega-item" href={prodHref(p)} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined} data-cta={`nav_product_${p.slug}`}>
+              <a class="mega-item" href={prodHref(p)} data-cta={`nav_product_${p.slug}`}>
                 <span class="mega-title">{p.text[lang].name}</span>
                 <span class="mega-desc">{p.text[lang].tagline}</span>
               </a>
@@ -163,7 +163,7 @@ const a11y = {
       <p class="m-group-label">{PL.group}</p>
       <ul class="m-services">
         {products.map((p) => (
-          <li><a href={prodHref(p)} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined} data-cta={`nav_product_${p.slug}_m`}><strong>{p.text[lang].name}</strong><span>{p.text[lang].tagline}</span></a></li>
+          <li><a href={prodHref(p)} data-cta={`nav_product_${p.slug}_m`}><strong>{p.text[lang].name}</strong><span>{p.text[lang].tagline}</span></a></li>
         ))}
         <li><a href={lp(ROUTES.products)} class="m-all">{PL.overview} →</a></li>
       </ul>

@@ -49,9 +49,9 @@ Client: 臺東縣政府. Public contract award: NTD 2,400,000. Twouring role: co
 ## Products (built and run by Twouring)
 - Products overview: https://www.twouring.com/products/
 - 遊遊愛馬仕 Twouring Hermes: dedicated AI workspace subscription for companies (own tenant, nine operations assistants, boards, schedules, browser agent, AI model usage included). From NT$6,000/month incl. tax for 3 users. https://www.twouring.com/services/hermes/
-- 遊遊簽 Twouring Sign: online e-signature service. Signers need no account; PDF digital signature with keys in a cloud HSM, trusted timestamps, full audit trail, MCP endpoint for AI assistants. Open sign-up. https://sign.twouring.com/ (verification: https://sign.twouring.com/trust/)
-- 遊遊短網址 Twouring Go: short links on go.twouring.com with click counts. Currently created by the Twouring team for clients and partners.
-- Ackbird: supplier follow-up for US importers; contacts factories in Taiwan, Japan and Vietnam by phone, fax and email and sends a daily PO status report. Free 30-day trial. https://ackbird.twouring.com/
+- 遊遊簽 Twouring Sign: free online e-signature service (intro: https://www.twouring.com/products/sign/). Signers need no account; PDF digital signature with keys in a cloud HSM, trusted timestamps, full audit trail, MCP endpoint for AI assistants. Free. https://sign.twouring.com/ (verification: https://sign.twouring.com/trust/)
+- 遊遊短網址 Twouring Go: free short links on go.twouring.com, no sign-in; create them at https://www.twouring.com/products/go/
+- Ackbird: supplier follow-up for US importers; contacts factories in Taiwan, Japan and Vietnam by phone, fax and email and sends a daily PO status report. Free 30-day trial. Intro: https://www.twouring.com/products/ackbird/ , site: https://ackbird.twouring.com/
 
 ## Lead advisor
 

@@ -9,7 +9,6 @@ import { products, productLabels } from '../../data/products';
 
 const lang = getLang(Astro.currentLocale);
 const lp = (p: string) => localizePath(p, lang);
-const href = (url: string, external: boolean) => (external ? url : lp(url));
 const L = productLabels[lang];
 
 const c = {
@@ -47,7 +46,7 @@ const jsonLd = [
         '@type': 'SoftwareApplication',
         name: p.text[lang].name,
         description: p.text[lang].desc,
-        url: p.external ? p.url : `https://www.twouring.com${lp(p.url)}`,
+        url: `https://www.twouring.com${lp(p.page)}`,
         applicationCategory: 'BusinessApplication',
         provider: { '@type': 'Organization', name: 'Twouring 遊遊' },
       },
@@ -78,22 +77,7 @@ const jsonLd = [
               </ul>
               <p class="prod-price"><span>{c.priceLabel}</span>{d.price}</p>
               <div class="prod-actions">
-                <a
-                  class="btn btn--primary"
-                  href={href(p.url, p.external)}
-                  target={p.external ? '_blank' : undefined}
-                  rel={p.external ? 'noopener' : undefined}
-                  data-cta={`product_${p.slug}`}
-                >{d.cta} <Icon name="arrow" size={18} /></a>
-                {p.secondary && (
-                  <a
-                    class="btn btn--ghost"
-                    href={href(p.secondary.url, p.secondary.external)}
-                    target={p.secondary.external ? '_blank' : undefined}
-                    rel={p.secondary.external ? 'noopener' : undefined}
-                    data-cta={`product_${p.slug}_secondary`}
-                  >{p.secondary.label[lang]}</a>
-                )}
+                <a class="btn btn--primary" href={lp(p.page)} data-cta={`product_${p.slug}`}>{L.more} <Icon name="arrow" size={18} /></a>
               </div>
             </article>
           );

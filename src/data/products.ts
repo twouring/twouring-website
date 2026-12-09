@@ -1,10 +1,14 @@
 import type { Lang } from '../i18n/company';
 
 /**
- * 遊遊自有產品（單一來源）：產品頁、Header、Footer、首頁、llms.txt 共用。
+ * 遊遊自有產品（單一來源）：產品總覽、各產品介紹頁、Header、Footer、首頁、llms.txt 共用。
+ * 規則（KK 2026-12-09）：每個產品都要有官網介紹頁，站內入口一律先連介紹頁，介紹頁再連到產品本身。
  * 只放已上線、可對外使用的產品；未定名或未定價的（如 Drill）不要加。
  */
 export type ProductSlug = 'hermes' | 'sign' | 'go' | 'ackbird';
+
+interface Step { t: string; d: string }
+interface Faq { q: string; a: string }
 
 interface ProductText {
   name: string;
@@ -12,16 +16,24 @@ interface ProductText {
   desc: string;
   features: string[];
   price: string;
-  cta: string;
+  /** 介紹頁主按鈕（連到產品本身） */
+  appCta: string;
+  /** 介紹頁內容（愛馬仕沿用既有服務頁，這幾欄留空） */
+  lead: string;
+  who: string[];
+  steps: Step[];
+  faq: Faq[];
 }
 
 export interface Product {
   slug: ProductSlug;
   icon: string;
-  url: string;
-  /** 外部網站（新分頁開啟） */
-  external: boolean;
-  /** 次要連結（例如價格頁、驗證頁） */
+  /** 官網介紹頁（站內路徑）。愛馬仕沿用既有服務頁。 */
+  page: string;
+  /** 產品本身（介紹頁的主按鈕）；null＝介紹頁內嵌建立表單（短網址） */
+  appUrl: string | null;
+  appExternal: boolean;
+  /** 次要連結（驗證頁等） */
   secondary?: { url: string; external: boolean; label: Record<Lang, string> };
   text: Record<Lang, ProductText>;
 }
@@ -30,9 +42,9 @@ export const products: Product[] = [
   {
     slug: 'hermes',
     icon: 'ai',
-    url: '/services/hermes',
-    external: false,
-    secondary: { url: '/services/hermes/pricing', external: false, label: { zh: '方案與價格', en: 'Pricing', ja: '料金' } },
+    page: '/services/hermes',
+    appUrl: '/services/hermes/pricing',
+    appExternal: false,
     text: {
       zh: {
         name: '遊遊愛馬仕',
@@ -40,7 +52,8 @@ export const products: Product[] = [
         desc: '公司共用的 AI 工作團隊。每家公司一個獨立租戶，內建營運助理、共用技能庫、看板與排程，可以接 Google Drive 與瀏覽器代理。',
         features: ['獨立租戶與專屬儲存空間', '九個預設營運助理', '看板、排程與瀏覽器代理', '含 AI 模型用量'],
         price: '含稅月費 NT$6,000 起（3 人）',
-        cta: '查看產品',
+        appCta: '方案與價格',
+        lead: '', who: [], steps: [], faq: [],
       },
       en: {
         name: 'Twouring Hermes',
@@ -48,7 +61,8 @@ export const products: Product[] = [
         desc: 'A shared AI team for your company. Each company gets its own tenant with operations assistants, a shared skill library, boards and schedules, Google Drive and a browser agent.',
         features: ['Dedicated tenant and storage', 'Nine preset operations assistants', 'Boards, schedules and browser agent', 'AI model usage included'],
         price: 'From NT$6,000/mo incl. tax (3 users)',
-        cta: 'View product',
+        appCta: 'Pricing',
+        lead: '', who: [], steps: [], faq: [],
       },
       ja: {
         name: 'Twouring Hermes',
@@ -56,111 +70,237 @@ export const products: Product[] = [
         desc: '社内で共有するAIチーム。会社ごとに独立したテナントを用意し、業務アシスタント、共有スキル、ボード、スケジュール、Google Drive 連携、ブラウザエージェントを備えています。',
         features: ['独立テナントと専用ストレージ', '9つの業務アシスタント', 'ボード・スケジュール・ブラウザエージェント', 'AIモデル利用料込み'],
         price: '月額 NT$6,000（税込・3名）から',
-        cta: '詳しく見る',
+        appCta: '料金',
+        lead: '', who: [], steps: [], faq: [],
       },
     },
   },
   {
     slug: 'sign',
     icon: 'doc',
-    url: 'https://sign.twouring.com/signup',
-    external: true,
+    page: '/products/sign',
+    appUrl: 'https://sign.twouring.com/signup',
+    appExternal: true,
     secondary: { url: 'https://sign.twouring.com/trust/', external: true, label: { zh: '簽章驗證說明', en: 'Signature verification', ja: '署名の検証' } },
     text: {
       zh: {
         name: '遊遊簽',
-        tagline: '線上簽署合約與文件',
+        tagline: '免費線上簽署合約與文件',
         desc: '上傳 PDF、指定簽署人，對方收到信就能簽，不用註冊帳號。完成的文件附 PDF 數位簽章與完整稽核紀錄。',
         features: ['簽署人免註冊，用信箱連結簽署', 'PDF 數位簽章，金鑰存放於雲端 HSM', '附時間戳與完整稽核紀錄', '支援 MCP，可由 AI 助理代為建立簽署流程'],
-        price: '開放註冊使用',
-        cta: '免費註冊',
+        price: '免費',
+        appCta: '免費註冊使用',
+        lead: '合約、同意書、報價單，上傳 PDF 就能請對方線上簽。簽署人不用註冊，完成的文件帶 PDF 數位簽章與稽核紀錄，Acrobat 打開就能驗證。',
+        who: ['常要客戶或廠商回簽報價、合約的業務與行政', '要收員工、學員同意書的人資與活動主辦', '不想為簽幾份文件就付月費的小團隊'],
+        steps: [
+          { t: '上傳 PDF', d: '註冊後上傳文件，在要簽的地方放簽名、日期、文字欄位。' },
+          { t: '指定簽署人', d: '填對方的姓名和信箱，可以設定簽署順序。' },
+          { t: '對方用信箱連結簽署', d: '對方不用註冊，點信裡的連結就能簽，手機也可以。' },
+          { t: '自動寄回完成檔', d: '全部簽完後，每個人都會收到附數位簽章的完成檔與稽核紀錄。' },
+        ],
+        faq: [
+          { q: '真的免費嗎？', a: '是。註冊、上傳、寄出簽署都不收費。' },
+          { q: '簽完的文件有法律效力嗎？', a: '文件附 PDF 數位簽章與時間戳，並保留誰在什麼時間、從哪裡簽署的稽核紀錄，可作為電子簽章的佐證。個別文件是否需要特定形式（例如法規要求的憑證簽章），請依該文件的規定判斷。' },
+          { q: '怎麼確認文件沒被改過？', a: '用 Adobe Acrobat 打開完成檔，可以看到簽章狀態；文件被改過簽章就會失效。驗證步驟與憑證下載在簽章驗證說明頁。' },
+          { q: '可以讓 AI 助理幫我送簽嗎？', a: '可以。遊遊簽提供 MCP 端點 https://sign.twouring.com/mcp，在支援 MCP 的 AI 工具填入網址並登入授權，就能請 AI 建立與寄出簽署。' },
+        ],
       },
       en: {
         name: 'Twouring Sign',
-        tagline: 'Sign contracts and documents online',
+        tagline: 'Free online signing for contracts and documents',
         desc: 'Upload a PDF and add signers. They sign from an email link without creating an account. Completed documents carry a PDF digital signature and a full audit trail.',
         features: ['Signers need no account', 'PDF digital signature with keys held in a cloud HSM', 'Trusted timestamps and full audit trail', 'MCP support, so AI assistants can prepare signing requests'],
-        price: 'Open sign-up',
-        cta: 'Sign up free',
+        price: 'Free',
+        appCta: 'Sign up free',
+        lead: 'Contracts, consent forms and quotes: upload a PDF and ask people to sign online. Signers need no account, and completed documents carry a PDF digital signature and an audit trail you can verify in Acrobat.',
+        who: ['Sales and admin teams who send quotes and contracts for signature', 'HR and event organisers collecting consent forms', 'Small teams who don’t want a monthly fee to sign a few documents'],
+        steps: [
+          { t: 'Upload a PDF', d: 'Sign up, upload the document and place signature, date and text fields.' },
+          { t: 'Add signers', d: 'Enter names and emails, and set a signing order if you need one.' },
+          { t: 'They sign from email', d: 'Signers click the link in the email and sign, on desktop or phone. No account needed.' },
+          { t: 'Everyone gets the final copy', d: 'When all have signed, each person receives the digitally signed PDF and the audit trail.' },
+        ],
+        faq: [
+          { q: 'Is it really free?', a: 'Yes. Signing up, uploading and sending documents for signature cost nothing.' },
+          { q: 'Are signed documents legally valid?', a: 'Each document carries a PDF digital signature, a trusted timestamp and an audit trail of who signed when and from where, which serve as evidence of an electronic signature. Whether a specific document needs a particular form of signature depends on the rules that apply to it.' },
+          { q: 'How do I check a document hasn’t been changed?', a: 'Open the final PDF in Adobe Acrobat to see the signature status; any change invalidates it. Steps and certificate downloads are on the verification page.' },
+          { q: 'Can an AI assistant send documents for me?', a: 'Yes. Twouring Sign has an MCP endpoint at https://sign.twouring.com/mcp. Add it to an MCP-capable AI tool and sign in to authorise it.' },
+        ],
       },
       ja: {
         name: 'Twouring Sign（遊遊簽）',
-        tagline: '契約書・文書のオンライン署名',
+        tagline: '契約書・文書を無料でオンライン署名',
         desc: 'PDFをアップロードして署名者を指定するだけ。署名者はアカウント不要で、メールのリンクから署名できます。完了した文書にはPDF電子署名と監査ログが付きます。',
         features: ['署名者はアカウント登録不要', 'クラウドHSMで鍵を管理するPDF電子署名', 'タイムスタンプと監査ログ', 'MCP対応。AIアシスタントから署名依頼を作成可能'],
-        price: '登録受付中',
-        cta: '無料で登録',
+        price: '無料',
+        appCta: '無料で登録',
+        lead: '契約書、同意書、見積書。PDFをアップロードすれば、オンラインで署名を依頼できます。署名者は登録不要。完了した文書にはPDF電子署名と監査ログが付き、Acrobat で検証できます。',
+        who: ['見積書や契約書の署名を取引先に依頼する営業・管理部門', '同意書を集める人事・イベント主催者', '数枚の署名のために月額費用を払いたくない小規模チーム'],
+        steps: [
+          { t: 'PDFをアップロード', d: '登録後に文書をアップロードし、署名・日付・テキスト欄を配置します。' },
+          { t: '署名者を指定', d: '氏名とメールアドレスを入力。署名の順番も設定できます。' },
+          { t: 'メールのリンクから署名', d: '署名者は登録不要。メールのリンクから、スマートフォンでも署名できます。' },
+          { t: '完了版を自動送付', d: '全員の署名が終わると、電子署名付きPDFと監査ログが全員に届きます。' },
+        ],
+        faq: [
+          { q: '本当に無料ですか？', a: 'はい。登録、アップロード、署名依頼の送信に費用はかかりません。' },
+          { q: '署名した文書に法的効力はありますか？', a: 'PDF電子署名とタイムスタンプ、誰がいつどこから署名したかの監査ログが残り、電子署名の証跡になります。特定の形式が求められる文書かどうかは、その文書に適用される規定に従ってご判断ください。' },
+          { q: '改ざんされていないか確認できますか？', a: 'Adobe Acrobat で完了版を開くと署名の状態が表示され、改変されると無効になります。手順と証明書は検証ページにあります。' },
+          { q: 'AIアシスタントから署名依頼できますか？', a: 'はい。MCPエンドポイント https://sign.twouring.com/mcp をMCP対応のAIツールに登録し、ログインして許可すれば利用できます。' },
+        ],
       },
     },
   },
   {
     slug: 'go',
     icon: 'route',
-    url: '/contact',
-    external: false,
+    page: '/products/go',
+    appUrl: null,
+    appExternal: false,
     text: {
       zh: {
         name: '遊遊短網址',
-        tagline: 'go.twouring.com 短網址與點擊統計',
-        desc: '把簡報、表單、活動報名這類長網址換成好記的 go.twouring.com/代碼，並記錄點擊次數與最後點擊時間。代碼建立後不能改，已經發出去的連結不會失效。',
-        features: ['自訂代碼或自動產生 6 碼', '點擊次數與最後點擊時間', '只轉 http(s) 網址，擋掉轉址迴圈', '目前由遊遊團隊代為建立'],
-        price: '遊遊客戶與合作夥伴可申請',
-        cta: '來信申請',
+        tagline: '免費、免登入的短網址',
+        desc: '把簡報、表單、活動報名這類長網址換成好記的 go.twouring.com/代碼。免費、不用登入，貼上網址就能產生。',
+        features: ['免費、免登入', '可自訂代碼，或自動產生 6 碼', '只轉 http(s) 網址，擋掉轉址迴圈', '代碼建立後不會被改掉，已發出的連結不會失效'],
+        price: '免費',
+        appCta: '建立短網址',
+        lead: '貼上長網址，馬上拿到 go.twouring.com 開頭的短網址。免費、不用登入，適合印在簡報、海報、名片和訊息裡。',
+        who: ['要把報名表、簡報、雲端資料夾連結印在紙本上的人', '在 LINE、簡訊裡分享連結，不想讓網址太長的人', '要一個好唸、好記網址的活動與課程主辦'],
+        steps: [
+          { t: '貼上長網址', d: '必須是 http:// 或 https:// 開頭的完整網址。' },
+          { t: '選擇代碼', d: '自己取一個好記的代碼（至少 4 字，小寫英數與「-」），或留空自動產生 6 碼。' },
+          { t: '複製短網址', d: '建立後立刻可用，點複製就能貼到任何地方。' },
+        ],
+        faq: [
+          { q: '要註冊帳號嗎？', a: '不用。這個頁面直接建立，免費也不用登入。' },
+          { q: '短網址會過期嗎？', a: '不會自動過期。代碼建立後也不能改，已經發出去的連結不會被換掉。' },
+          { q: '建立後可以修改或刪除嗎？', a: '免登入建立的短網址沒有管理介面。網址填錯就重建一個；要停用請來信 us@twouring.com，並附上短網址。' },
+          { q: '有什麼網址不能用？', a: '只能轉到 http(s) 網址，不能轉回 go.twouring.com 本身。用於詐騙、釣魚或惡意程式的短網址會直接停用。' },
+        ],
       },
       en: {
         name: 'Twouring Go',
-        tagline: 'Short links on go.twouring.com with click stats',
-        desc: 'Turn long links to decks, forms and event sign-ups into go.twouring.com/your-code, with click counts and last-click time. Codes cannot be changed after creation, so links you have shared never break.',
-        features: ['Custom code or auto-generated 6 characters', 'Click count and last-click time', 'http(s) targets only, no redirect loops', 'Currently created by the Twouring team on request'],
-        price: 'Available to Twouring clients and partners',
-        cta: 'Request access',
+        tagline: 'Free short links, no sign-in',
+        desc: 'Turn long links to decks, forms and event sign-ups into go.twouring.com/your-code. Free, no account needed: paste a link and get a short one.',
+        features: ['Free, no sign-in', 'Custom code or auto-generated 6 characters', 'http(s) targets only, no redirect loops', 'Codes never change, so shared links keep working'],
+        price: 'Free',
+        appCta: 'Create a short link',
+        lead: 'Paste a long link and get a go.twouring.com short link right away. Free and no sign-in, handy for slides, posters, business cards and messages.',
+        who: ['Anyone printing sign-up forms, decks or shared folders on paper', 'People sharing links in chat apps and SMS', 'Event and course organisers who want a link that’s easy to say'],
+        steps: [
+          { t: 'Paste a long link', d: 'It must be a full address starting with http:// or https://.' },
+          { t: 'Pick a code', d: 'Choose your own (at least 4 characters: lowercase letters, numbers and “-”) or leave it blank for a random 6-character code.' },
+          { t: 'Copy the short link', d: 'It works immediately. Copy it and paste it anywhere.' },
+        ],
+        faq: [
+          { q: 'Do I need an account?', a: 'No. Create links right on this page, free and without signing in.' },
+          { q: 'Do short links expire?', a: 'No. Codes also can’t be changed after creation, so links you’ve shared stay the same.' },
+          { q: 'Can I edit or delete a link?', a: 'Links created without signing in have no dashboard. If the target is wrong, create a new one; to disable a link, email us@twouring.com with the short link.' },
+          { q: 'Which links are not allowed?', a: 'Only http(s) targets, and not go.twouring.com itself. Links used for scams, phishing or malware are disabled.' },
+        ],
       },
       ja: {
         name: 'Twouring Go（遊遊短網址）',
-        tagline: 'go.twouring.com の短縮URLとクリック数',
-        desc: '資料、フォーム、イベント申込などの長いURLを go.twouring.com/コード に短縮し、クリック数と最終クリック日時を記録します。コードは作成後に変更できないため、共有済みのリンクが切れることはありません。',
-        features: ['任意のコード、または6文字の自動生成', 'クリック数と最終クリック日時', 'http(s) のみ。リダイレクトのループを防止', '現在は Twouring チームが代行して作成'],
-        price: 'Twouring のお客様・パートナー向け',
-        cta: 'お問い合わせ',
+        tagline: '無料・ログイン不要の短縮URL',
+        desc: '資料、フォーム、イベント申込などの長いURLを go.twouring.com/コード に短縮します。無料・ログイン不要で、URLを貼るだけで作成できます。',
+        features: ['無料・ログイン不要', '任意のコード、または6文字の自動生成', 'http(s) のみ。リダイレクトのループを防止', 'コードは変更されず、共有済みのリンクが切れない'],
+        price: '無料',
+        appCta: '短縮URLを作成',
+        lead: '長いURLを貼るだけで、go.twouring.com の短縮URLがすぐに作れます。無料・ログイン不要。スライド、ポスター、名刺、メッセージに。',
+        who: ['申込フォームや資料のリンクを紙に印刷する方', 'チャットやSMSでリンクを共有する方', '口頭で伝えやすいURLがほしいイベント・講座の主催者'],
+        steps: [
+          { t: '長いURLを貼り付け', d: 'http:// または https:// で始まる完全なURLが必要です。' },
+          { t: 'コードを選ぶ', d: '覚えやすいコード（4文字以上、小文字英数字と「-」）を指定するか、空欄で6文字を自動生成します。' },
+          { t: '短縮URLをコピー', d: '作成後すぐに使えます。コピーしてどこにでも貼り付けられます。' },
+        ],
+        faq: [
+          { q: 'アカウント登録は必要ですか？', a: '不要です。このページから無料・ログインなしで作成できます。' },
+          { q: '短縮URLに有効期限はありますか？', a: 'ありません。コードは作成後に変更できないため、共有済みのリンクが変わることもありません。' },
+          { q: '作成後に編集・削除できますか？', a: 'ログインなしで作成したリンクには管理画面がありません。誤りがあれば作り直してください。停止したい場合は短縮URLを添えて us@twouring.com までご連絡ください。' },
+          { q: '使えないURLはありますか？', a: 'http(s) のみで、go.twouring.com 自身には転送できません。詐欺、フィッシング、マルウェアに使われたリンクは停止します。' },
+        ],
       },
     },
   },
   {
     slug: 'ackbird',
     icon: 'globe',
-    url: 'https://ackbird.twouring.com/',
-    external: true,
+    page: '/products/ackbird',
+    appUrl: 'https://ackbird.twouring.com/',
+    appExternal: true,
     text: {
       zh: {
         name: 'Ackbird',
         tagline: '替美國進口商追亞洲工廠的訂單',
         desc: '客戶把未結的採購單交給我們，我們用電話、傳真和 email，以工廠的語言在當地上班時間聯絡台灣、日本、越南的供應商，每天早上寄一份交期狀態報告。',
         features: ['台灣、日本、越南工廠', '中文、日文、越南文、英文', '每天一份 PO 狀態報告', '30 天免費試用，不用安裝軟體'],
-        price: '試用後依追蹤中的 PO 數按月計費',
-        cta: '前往 Ackbird',
+        price: '30 天免費試用；之後依追蹤中的 PO 數按月計費',
+        appCta: '前往 Ackbird 官網',
+        lead: '美國進口商的採購人員常要半夜打電話到亞洲問交期。Ackbird 接手這件事：用工廠聽得懂的語言、在當地上班時間追，每天早上把每張採購單的狀態整理成一份報告。',
+        who: ['向台灣、日本、越南工廠下單的美國進口商', '採購人力有限、PO 數量多的貿易與製造商', '常因交期延誤、文件缺漏而被動應變的團隊'],
+        steps: [
+          { t: '交出未結採購單', d: '一份試算表或系統匯出檔，有供應商聯絡人更好。' },
+          { t: '我們聯絡供應商', d: '用電話、傳真、email，以對方的語言在當地上班時間追問。' },
+          { t: '每天早上收報告', d: '每張 PO 一行：已確認、延誤或文件缺漏，問題當天標出。' },
+        ],
+        faq: [
+          { q: '供應商需要註冊什麼嗎？', a: '不用。我們用對方原本的方式聯絡：電話、傳真和 email。' },
+          { q: '訂單資料安全嗎？', a: '開始前先簽客戶的保密協議（NDA）。資料只用來追蹤訂單，試用後不續用就刪除。' },
+          { q: '目前服務哪些客戶？', a: 'Ackbird 目前只服務美國進口商，官網與服務語言是英文。' },
+        ],
       },
       en: {
         name: 'Ackbird',
         tagline: 'We chase your suppliers in Asia',
         desc: 'US importers send us their open purchase orders. We call, fax and email factories in Taiwan, Japan and Vietnam, in their language and during their business hours, and send one status report every morning.',
         features: ['Factories in Taiwan, Japan and Vietnam', 'Mandarin, Japanese, Vietnamese and English', 'One PO status report every morning', 'Free 30-day trial, no software to install'],
-        price: 'Monthly fee by active POs after the trial',
-        cta: 'Visit Ackbird',
+        price: 'Free 30-day trial, then a monthly fee by active POs',
+        appCta: 'Visit Ackbird',
+        lead: 'Buyers at US importers often call Asia at night to chase ship dates. Ackbird takes that over: we follow up in the factory’s language during their business day and send you one report on every PO each morning.',
+        who: ['US importers buying from factories in Taiwan, Japan and Vietnam', 'Trading and manufacturing teams with many POs and few buyers', 'Teams that keep finding out about delays too late'],
+        steps: [
+          { t: 'Send your open POs', d: 'A spreadsheet or a system export. Supplier contacts help.' },
+          { t: 'We contact your suppliers', d: 'By phone, fax and email, in their language, during their business hours.' },
+          { t: 'Get a report every morning', d: 'One line per PO: confirmed, late or missing documents. Problems flagged the same day.' },
+        ],
+        faq: [
+          { q: 'Do my suppliers have to sign up?', a: 'No. We contact them the way they already work: phone, fax and email.' },
+          { q: 'Is my order data safe?', a: 'We sign your NDA first. Your data is only used to follow up on your orders and is deleted if you don’t continue after the trial.' },
+          { q: 'Who is Ackbird for?', a: 'Ackbird currently serves US importers only.' },
+        ],
       },
       ja: {
         name: 'Ackbird',
         tagline: '米国の輸入企業に代わり、アジアの工場を追いかける',
         desc: '未完了の発注書をお預かりし、台湾・日本・ベトナムの工場に、現地の言語と営業時間で電話・FAX・メールで確認します。毎朝、納期ステータスのレポートをお送りします。',
         features: ['台湾・日本・ベトナムの工場', '中国語・日本語・ベトナム語・英語', '毎朝のPOステータスレポート', '30日間の無料トライアル、ソフト導入不要'],
-        price: 'トライアル後は追跡中のPO数に応じた月額',
-        cta: 'Ackbird を見る',
+        price: '30日間無料、その後は追跡中のPO数に応じた月額',
+        appCta: 'Ackbird サイトへ',
+        lead: '米国の輸入企業の購買担当は、夜中にアジアへ電話して納期を確認することがよくあります。Ackbird はその作業を引き受け、工場の言語と営業時間で確認し、毎朝すべての発注書の状況をレポートにまとめます。',
+        who: ['台湾・日本・ベトナムの工場から仕入れる米国の輸入企業', '発注書が多く購買担当が少ない商社・メーカー', '納期遅延や書類不足に後手で対応しているチーム'],
+        steps: [
+          { t: '未完了の発注書を送付', d: 'スプレッドシートやシステムの出力で構いません。仕入先の連絡先があればなお良いです。' },
+          { t: '仕入先に連絡', d: '電話・FAX・メールで、相手の言語と営業時間に確認します。' },
+          { t: '毎朝レポートを受け取る', d: 'POごとに1行。確定、遅延、書類不足を当日中に知らせます。' },
+        ],
+        faq: [
+          { q: '仕入先に登録は必要ですか？', a: '不要です。電話・FAX・メールなど、相手がふだん使う方法で連絡します。' },
+          { q: '注文データは安全ですか？', a: '開始前に秘密保持契約（NDA）を締結します。データは注文の追跡にのみ使い、継続しない場合は削除します。' },
+          { q: '対象のお客様は？', a: '現在は米国の輸入企業のみを対象としています。' },
+        ],
       },
     },
   },
 ];
 
-export const productLabels: Record<Lang, { group: string; overview: string; groupLead: string }> = {
-  zh: { group: '自有產品', overview: '全部產品', groupLead: '遊遊自己開發、維運的軟體與服務，可直接註冊或申請試用。' },
-  en: { group: 'Our products', overview: 'All products', groupLead: 'Software and services Twouring builds and runs itself. Sign up or start a trial directly.' },
-  ja: { group: '自社プロダクト', overview: 'プロダクト一覧', groupLead: 'Twouring が自社で開発・運用するソフトウェアとサービス。すぐに登録・トライアルできます。' },
+export const productBySlug = (slug: ProductSlug) => products.find((p) => p.slug === slug)!;
+
+export const productLabels: Record<Lang, { group: string; overview: string; groupLead: string; more: string }> = {
+  zh: { group: '自有產品', overview: '全部產品', groupLead: '遊遊自己開發、維運的軟體與服務，可直接註冊或申請試用。', more: '了解產品' },
+  en: { group: 'Our products', overview: 'All products', groupLead: 'Software and services Twouring builds and runs itself. Sign up or start a trial directly.', more: 'Learn more' },
+  ja: { group: '自社プロダクト', overview: 'プロダクト一覧', groupLead: 'Twouring が自社で開発・運用するソフトウェアとサービス。すぐに登録・トライアルできます。', more: '詳しく見る' },
 };
+
+/** 短網址公開建立 API（console）；可用 PUBLIC_LINKS_ENDPOINT 覆寫。 */
+export const LINKS_ENDPOINT: string = import.meta.env.PUBLIC_LINKS_ENDPOINT ?? 'https://console.twouring.com/api/public/links';

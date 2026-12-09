@@ -428,11 +428,11 @@ import WebinarPromo from '../WebinarPromo.astro';
       </div>
       <div class="grid grid--4 entry-grid">
         {products.map((p) => (
-          <a class="card card--link entry-card" href={p.external ? p.url : lp(p.url)} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined} data-cta={`home_product_${p.slug}`}>
+          <a class="card card--link entry-card" href={lp(p.page)} data-cta={`home_product_${p.slug}`}>
             <span class="entry-icon"><Icon name={p.icon} size={26} /></span>
             <h4>{p.text[lang].name}</h4>
             <p>{p.text[lang].tagline}</p>
-            <span class="entry-go">{p.text[lang].cta} <Icon name="arrow" size={18} /></span>
+            <span class="entry-go">{productLabels[lang].more} <Icon name="arrow" size={18} /></span>
           </a>
         ))}
       </div>
