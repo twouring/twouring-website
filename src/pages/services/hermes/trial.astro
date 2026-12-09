@@ -1,11 +1,11 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
-import HermesSignup from '../components/HermesSignup.astro';
-import { ROUTES } from '../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import HermesSignup from '../../../components/HermesSignup.astro';
+import { ROUTES } from '../../../i18n/ui';
 ---
 
-<BaseLayout title="遊遊愛馬仕｜免費試用 14 天" description="申請遊遊愛馬仕 AI 工作空間免費試用 14 天：企業專屬租戶、九個營運助理、雲端掛載與瀏覽器代理，到期不自動扣款。" path={ROUTES.trial} locales={['zh']}>
+<BaseLayout title="遊遊愛馬仕｜免費試用 14 天" description="申請遊遊愛馬仕 AI 工作空間免費試用 14 天：企業專屬租戶、九個營運助理、雲端掛載與瀏覽器代理，到期不自動扣款。" path={ROUTES.hermesTrial} locales={['zh']}>
   <PageHero eyebrow="遊遊愛馬仕 AI 工作空間" title="遊遊愛馬仕｜免費試用 14 天" lead="免費試用 14 天，功能與正式版相同。我們審核後開通，到期不會自動扣款。" crumbs={[{ label: '方案與價格', path: ROUTES.pricing }, { label: '免費試用' }]} />
   <section class="section section--tight">
     <div class="container signup-grid">
@@ -18,7 +18,7 @@ import { ROUTES } from '../i18n/ui';
           <li>14 天內功能與正式版相同，成員人數依所選方案。</li>
           <li>到期前 7 天寄提醒；不訂閱就暫停，不會自動扣款。</li>
         </ol>
-        <p>試用期間的資料到期後保留 30 天，訂閱後接著用。想直接買？<a href="/subscribe">前往訂閱</a>。</p>
+        <p>試用期間的資料到期後保留 30 天，訂閱後接著用。想直接買？<a href="/services/hermes/subscribe">前往訂閱</a>。</p>
       </aside>
     </div>
   </section>

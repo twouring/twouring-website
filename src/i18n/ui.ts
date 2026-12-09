@@ -23,8 +23,8 @@ export const ROUTES = {
   /** 遊遊愛馬仕 AI 工作空間定價頁（目前只有中文版） */
   pricing: '/pricing',
   /** 遊遊愛馬仕 免費試用申請、訂閱下單（只有中文版） */
-  trial: '/trial',
-  subscribe: '/subscribe',
+  hermesTrial: '/services/hermes/trial',
+  hermesSubscribe: '/services/hermes/subscribe',
   /** 只有中文版 */
   webinar: '/webinar',
   careers: '/careers',

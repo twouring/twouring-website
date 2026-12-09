@@ -108,8 +108,8 @@ const serviceLd = {
               {plan.items.map((item) => <li>{item}</li>)}
             </ul>
             <div class="plan-cta">
-              <a class="btn btn--primary btn--block" href={`${ROUTES.subscribe}?plan=${plan.id}`} data-cta={`pricing_subscribe_${plan.id}`}>訂閱{plan.name}</a>
-              <a class="btn btn--ghost btn--block" href={`${ROUTES.trial}?plan=${plan.id}`} data-cta={`pricing_trial_${plan.id}`}>免費試用 14 天</a>
+              <a class="btn btn--primary btn--block" href={`${ROUTES.hermesSubscribe}?plan=${plan.id}`} data-cta={`pricing_subscribe_${plan.id}`}>訂閱{plan.name}</a>
+              <a class="btn btn--ghost btn--block" href={`${ROUTES.hermesTrial}?plan=${plan.id}`} data-cta={`pricing_trial_${plan.id}`}>免費試用 14 天</a>
             </div>
           </article>
         ))}
@@ -144,8 +144,8 @@ const serviceLd = {
         <div><dt>續約優惠</dt><dd>期滿後全額自付續約 12 個月，享 9 折。</dd></div>
         <div><dt>額外費用</dt><dd>無。方案已包含 AI 模型用量、儲存空間、客服與教育訓練。客戶自行綁定的第三方服務（Google Workspace、GitHub、Railway 等）帳號費用由客戶自理。</dd></div>
         <div><dt>加購</dt><dd>超出人數上限每人每月 NT$ 1,200；儲存空間每 100 GB 每月 NT$ 500。</dd></div>
-        <div><dt>付款方式</dt><dd>銀行轉帳／ATM 虛擬帳號。開立全額電子發票。<a href={ROUTES.subscribe}>線上下單</a>後依訂單編號付款，確認入帳後一個工作日內開通。</dd></div>
-        <div><dt>免費試用</dt><dd>14 天，功能與正式版相同；審核後開通，到期不自動扣款，資料保留 30 天。<a href={ROUTES.trial}>申請試用</a></dd></div>
+        <div><dt>付款方式</dt><dd>銀行轉帳／ATM 虛擬帳號。開立全額電子發票。<a href={ROUTES.hermesSubscribe}>線上下單</a>後依訂單編號付款，確認入帳後一個工作日內開通。</dd></div>
+        <div><dt>免費試用</dt><dd>14 天，功能與正式版相同；審核後開通，到期不自動扣款，資料保留 30 天。<a href={ROUTES.hermesTrial}>申請試用</a></dd></div>
         <div><dt>搭配內訓</dt><dd>參加遊遊 AI 企業內訓的團隊，課後可直接開通任一方案，延續課堂上建立的工作流；價格同上表。</dd></div>
       </dl>
     </div>

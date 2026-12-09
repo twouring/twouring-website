@@ -28,10 +28,10 @@ export default defineConfig({
     '/en/webinar': '/webinar',
     '/ja/webinar': '/webinar',
     // 愛馬仕試用與訂閱使用繁體中文付款與服務條款
-    '/en/trial': '/trial',
-    '/ja/trial': '/trial',
-    '/en/subscribe': '/subscribe',
-    '/ja/subscribe': '/subscribe',
+    '/en/services/hermes/trial': '/services/hermes/trial',
+    '/ja/services/hermes/trial': '/services/hermes/trial',
+    '/en/services/hermes/subscribe': '/services/hermes/subscribe',
+    '/ja/services/hermes/subscribe': '/services/hermes/subscribe',
     // 注意：勿在此 redirect sitemap-*.xml（會建成目錄，擋住 @astrojs/sitemap 寫檔）
   },
   integrations: [

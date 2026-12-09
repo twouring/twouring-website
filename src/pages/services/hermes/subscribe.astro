@@ -1,11 +1,11 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
-import HermesSignup from '../components/HermesSignup.astro';
-import { ROUTES } from '../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import HermesSignup from '../../../components/HermesSignup.astro';
+import { ROUTES } from '../../../i18n/ui';
 ---
 
-<BaseLayout title="遊遊愛馬仕｜線上訂閱" description="線上訂閱遊遊愛馬仕 AI 工作空間：起步版、團隊版、企業版，1、6、12 個月，銀行轉帳／ATM 付款，入帳後一個工作日內開通。" path={ROUTES.subscribe} locales={['zh']}>
+<BaseLayout title="遊遊愛馬仕｜線上訂閱" description="線上訂閱遊遊愛馬仕 AI 工作空間：起步版、團隊版、企業版，1、6、12 個月，銀行轉帳／ATM 付款，入帳後一個工作日內開通。" path={ROUTES.hermesSubscribe} locales={['zh']}>
   <PageHero eyebrow="遊遊愛馬仕 AI 工作空間" title="遊遊愛馬仕｜線上訂閱" lead="選方案與期程後送出訂單，以銀行轉帳或 ATM 付款，入帳後一個工作日內開通。" crumbs={[{ label: '方案與價格', path: ROUTES.pricing }, { label: '訂閱' }]} />
   <section class="section section--tight">
     <div class="container signup-grid">
