@@ -9,6 +9,7 @@ import '../styles/global.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import AskLauncher from '../components/AskLauncher.astro';
 import { programsLd } from '../data/programs';
 import { getLang, localizePath, LOCALES, LOCALE_META } from '../i18n/utils';
 import { useUI } from '../i18n/ui';
@@ -172,6 +173,7 @@ const TAG_ID = GA_ID || ADS_ID;
               : href.indexOf('mailto:') === 0 ? 'email_click'
               : href.indexOf('linkedin.com') >= 0 ? 'linkedin_click'
               : href.indexOf('/contact') >= 0 ? 'contact_page_click'
+              : href.indexOf('ask.twouring.com') >= 0 ? 'smart_assistant_open'
               : '';
             if (!name) return;
             var sec = a.closest('section, header, footer, .cta-band');
@@ -198,6 +200,7 @@ const TAG_ID = GA_ID || ADS_ID;
       <slot />
     </main>
     <Footer />
+    <AskLauncher />
   </body>
 </html>
 

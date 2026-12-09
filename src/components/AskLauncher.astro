@@ -1,0 +1,45 @@
+---
+import { getLang } from '../i18n/utils';
+import Icon from './Icon.astro';
+
+const lang = getLang(Astro.currentLocale);
+const copy = {
+  zh: { label: '智慧客服', hint: '問服務、價格與合作方式' },
+  en: { label: 'Ask Twouring', hint: 'Services, pricing and getting started' },
+  ja: { label: 'AI に相談', hint: 'サービス・料金・進め方を質問' },
+}[lang];
+const href = `https://ask.twouring.com/${lang === 'zh' ? '' : `?lang=${lang}`}`;
+---
+
+<a class="ask-launcher" href={href} target="_blank" rel="noopener" data-cta="site_smart_assistant" aria-label={`${copy.label}：${copy.hint}`}>
+  <span class="ask-launcher__icon"><Icon name="chat" size={21} /></span>
+  <span class="ask-launcher__copy"><strong>{copy.label}</strong><small>{copy.hint}</small></span>
+</a>
+
+<style>
+  .ask-launcher {
+    position: fixed;
+    right: clamp(1rem, 3vw, 2rem);
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 3.5rem;
+    padding: 0.55rem 0.95rem 0.55rem 0.6rem;
+    border: 1px solid var(--c-accent-strong);
+    border-radius: var(--radius-pill);
+    background: var(--c-accent-strong);
+    color: #fff;
+    box-shadow: var(--shadow-accent);
+  }
+  .ask-launcher:hover { color: #fff; background: var(--c-accent-deep); border-color: var(--c-accent-deep); transform: translateY(-2px); }
+  .ask-launcher__icon { display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: #fff; color: var(--c-accent-strong); }
+  .ask-launcher__copy { display: grid; line-height: 1.15; }
+  .ask-launcher__copy strong { font-family: var(--font-head); font-size: 0.95rem; }
+  .ask-launcher__copy small { margin-top: 0.14rem; font-size: 0.72rem; opacity: 0.9; }
+  @media (max-width: 600px) {
+    .ask-launcher { right: 0.85rem; bottom: calc(0.85rem + env(safe-area-inset-bottom)); padding: 0.55rem; }
+    .ask-launcher__copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+</style>
