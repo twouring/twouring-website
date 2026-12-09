@@ -21,7 +21,7 @@ export const ROUTES = {
   cases: '/cases',
   insights: '/insights',
   /** 遊遊愛馬仕 AI 工作空間定價頁（目前只有中文版） */
-  pricing: '/pricing',
+  pricing: '/services/hermes/pricing',
   /** 遊遊愛馬仕 免費試用申請、訂閱下單（只有中文版） */
   hermesTrial: '/services/hermes/trial',
   hermesSubscribe: '/services/hermes/subscribe',

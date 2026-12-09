@@ -32,7 +32,7 @@ export const products: Product[] = [
     icon: 'ai',
     url: '/services/hermes',
     external: false,
-    secondary: { url: '/pricing', external: false, label: { zh: '方案與價格', en: 'Pricing', ja: '料金' } },
+    secondary: { url: '/services/hermes/pricing', external: false, label: { zh: '方案與價格', en: 'Pricing', ja: '料金' } },
     text: {
       zh: {
         name: '遊遊愛馬仕',
