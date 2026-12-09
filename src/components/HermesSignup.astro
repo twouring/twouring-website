@@ -1,0 +1,192 @@
+---
+/**
+ * 遊遊愛馬仕 試用申請（kind="trial"）／訂閱下單（kind="order"）表單。
+ * 送到 hermes.twouring.com/signup-api/*，只建立申請紀錄；帳號與租戶由遊遊在後台核准（試用）
+ * 或確認入帳（訂閱）後才開通。端點可用 PUBLIC_HERMES_SIGNUP_ENDPOINT 覆寫。
+ */
+import Icon from './Icon.astro';
+import { ROUTES } from '../i18n/ui';
+import { company } from '../i18n/company';
+import { HERMES_PLANS, HERMES_TERMS, HERMES_TRIAL_DAYS } from '../data/hermesPlans';
+
+interface Props { kind: 'trial' | 'order' }
+const { kind } = Astro.props;
+const BASE = import.meta.env.PUBLIC_HERMES_SIGNUP_ENDPOINT ?? 'https://hermes.twouring.com/signup-api';
+const endpoint = `${BASE}/${kind}`;
+const isOrder = kind === 'order';
+---
+
+<form id="hs-form" class="hs-form" data-endpoint={endpoint} data-kind={kind} data-email={company.email} novalidate>
+  <fieldset class="field">
+    <legend>選擇方案 <span class="req" aria-hidden="true">*</span></legend>
+    <div class="plan-pick">
+      {HERMES_PLANS.map((p, i) => (
+        <label class="plan-opt">
+          <input type="radio" name="plan" value={p.id} checked={i === 0} data-price={p.price} required />
+          <span><strong>{p.name}</strong><span>最多 {p.seats} 人 · NT$ {p.price.toLocaleString('en-US')}／月</span></span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  {isOrder && (
+    <fieldset class="field">
+      <legend>訂閱期程 <span class="req" aria-hidden="true">*</span></legend>
+      <div class="term-pick">
+        {HERMES_TERMS.map((t, i) => (
+          <label class="term-opt"><input type="radio" name="term" value={t.months} checked={i === 0} required /><span>{t.label}</span></label>
+        ))}
+      </div>
+      <p class="total" aria-live="polite">應付金額（含稅）：<strong id="hs-total">—</strong></p>
+    </fieldset>
+  )}
+
+  <div class="field-row">
+    <div class="field">
+      <label for="hs-company">公司名稱 <span class="req" aria-hidden="true">*</span></label>
+      <input id="hs-company" name="company" required maxlength="100" autocomplete="organization" />
+    </div>
+    {isOrder && (
+      <div class="field">
+        <label for="hs-tax">統一編號（開發票用）</label>
+        <input id="hs-tax" name="tax_id" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" />
+      </div>
+    )}
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="hs-name">聯絡人姓名 <span class="req" aria-hidden="true">*</span></label>
+      <input id="hs-name" name="name" required maxlength="100" autocomplete="name" />
+    </div>
+    <div class="field">
+      <label for="hs-phone">電話</label>
+      <input id="hs-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" />
+    </div>
+  </div>
+  <div class="field">
+    <label for="hs-email">公司 Email（登入帳號） <span class="req" aria-hidden="true">*</span></label>
+    <input id="hs-email" name="email" type="email" required maxlength="254" autocomplete="email" />
+  </div>
+  <div class="field">
+    <label for="hs-note">{isOrder ? '備註（例如：發票抬頭、要續約的工作空間）' : '想用 AI 處理哪些工作？'}</label>
+    <textarea id="hs-note" name="note" rows="3" maxlength="1000"></textarea>
+  </div>
+  <label class="consent">
+    <input type="checkbox" name="agree" required />
+    <span>我已閱讀並同意 <a href={ROUTES.terms}>服務條款</a> 與 <a href={ROUTES.privacy}>隱私權政策</a></span>
+  </label>
+  <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+  <button type="submit" class="btn btn--primary btn--lg btn--block" id="hs-submit">{isOrder ? '送出訂單' : `申請免費試用 ${HERMES_TRIAL_DAYS} 天`}</button>
+  <p class="form-status" id="hs-status" role="status" aria-live="polite"></p>
+</form>
+
+<div class="form-success" id="hs-success" hidden>
+  <span class="success-icon" aria-hidden="true"><Icon name="check" size={30} /></span>
+  <h2 tabindex="-1">{isOrder ? '訂單已送出' : '已收到試用申請'}</h2>
+  {isOrder ? (
+    <div>
+      <p>訂單編號 <strong id="hs-order"></strong>，應付金額 <strong id="hs-amount"></strong>（含稅）。</p>
+      <p id="hs-bank" class="bank" hidden></p>
+      <p>請以銀行轉帳或 ATM 付款，並在轉帳備註填寫訂單編號。我們確認入帳後一個工作日內開通，並開立電子發票；開通信會寄到你填的 Email。</p>
+    </div>
+  ) : (
+    <p>我們會在一個工作日內審核，通過後把登入網址與帳號寄到你的 Email。試用 {HERMES_TRIAL_DAYS} 天免費，到期不會自動扣款。</p>
+  )}
+  <p class="muted">有問題請來信 <a href={`mailto:${company.email}`}>{company.email}</a>。</p>
+</div>
+
+<style>
+  .hs-form { display: grid; gap: 1.1rem; }
+  .field { display: grid; gap: 0.4rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .field legend, .field label { font-weight: 700; color: var(--c-ink-strong); margin-bottom: 0.4rem; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  input:not([type=radio]):not([type=checkbox]), textarea { width: 100%; padding: 0.75rem 0.9rem; border: 1px solid var(--c-line); border-radius: var(--radius-md, 10px); font: inherit; background: #fff; }
+  input:focus-visible, textarea:focus-visible { outline: 2px solid var(--c-accent-strong); outline-offset: 1px; }
+  .req { color: var(--c-accent-strong); }
+  .plan-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .term-pick { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .plan-opt, .term-opt { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.85rem 1rem; border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: #fff; cursor: pointer; font-weight: 400 !important; }
+  .plan-opt:has(input:checked), .term-opt:has(input:checked) { border-color: var(--c-accent-strong); box-shadow: 0 0 0 1px var(--c-accent-strong); }
+  .plan-opt > span { display: grid; gap: 0.15rem; }
+  .plan-opt > span > span { color: var(--c-muted); font-size: 0.92em; }
+  .total { margin: 0.4rem 0 0; }
+  .total strong { color: var(--c-accent-strong); font-size: 1.2em; }
+  .consent { display: flex; gap: 0.55rem; align-items: flex-start; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .form-status.error { color: var(--c-accent-strong); }
+  .form-success { padding: clamp(1.4rem, 3vw, 2rem); border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: #fff; display: grid; gap: 0.8rem; }
+  .success-icon { color: var(--c-accent-strong); }
+  .bank { white-space: pre-line; padding: 0.9rem 1rem; background: var(--c-surface); border-radius: var(--radius-md, 10px); }
+  .muted { color: var(--c-muted); }
+  @media (max-width: 720px) { .plan-pick, .field-row { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  const form = document.getElementById('hs-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('hs-status');
+  const submitBtn = document.getElementById('hs-submit') as HTMLButtonElement | null;
+  const successEl = document.getElementById('hs-success');
+  const totalEl = document.getElementById('hs-total');
+  const money = (n: number) => 'NT$ ' + n.toLocaleString('en-US');
+
+  if (form && statusEl && submitBtn && successEl) {
+    const kind = form.dataset.kind;
+    const EMAIL = form.dataset.email || 'us@twouring.com';
+    // ?plan=team 預選方案（價格頁、續約提醒信帶過來）
+    const wanted = new URLSearchParams(location.search).get('plan');
+    const pre = wanted && form.querySelector<HTMLInputElement>(`input[name=plan][value="${CSS.escape(wanted)}"]`);
+    if (pre) pre.checked = true;
+    const picked = (name: string) => form.querySelector<HTMLInputElement>(`input[name=${name}]:checked`);
+    const updateTotal = () => {
+      if (!totalEl) return;
+      const price = Number(picked('plan')?.dataset.price || 0), term = Number(picked('term')?.value || 0);
+      totalEl.textContent = price && term ? money(price * term) : '—';
+    };
+    form.addEventListener('change', updateTotal);
+    updateTotal();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.textContent = '';
+      statusEl.classList.remove('error');
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      const fd = new FormData(form);
+      const data: Record<string, unknown> = {};
+      for (const k of ['company', 'tax_id', 'name', 'phone', 'email', 'note', 'website', 'plan']) {
+        if (fd.has(k)) data[k] = String(fd.get(k) || '').trim();
+      }
+      if (fd.has('term')) data.term = Number(fd.get('term'));
+      data.agree = fd.get('agree') === 'on';
+      const label = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '送出中⋯';
+      const fail = (msg: string) => {
+        statusEl.classList.add('error');
+        statusEl.innerHTML = '';
+        statusEl.append(msg + ' 也可以直接來信 ');
+        const a = document.createElement('a'); a.href = 'mailto:' + EMAIL; a.textContent = EMAIL; statusEl.append(a, '。');
+        submitBtn.disabled = false;
+        submitBtn.textContent = label;
+      };
+      try {
+        const res = await fetch(form.dataset.endpoint || '', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const result = await res.json().catch(() => null);
+        if (!res.ok || !result?.ok) return fail(result?.error || '送出失敗。');
+        if (kind === 'order') {
+          document.getElementById('hs-order')!.textContent = result.order_no || '';
+          document.getElementById('hs-amount')!.textContent = money(result.amount || 0);
+          const bank = document.getElementById('hs-bank')!;
+          if (result.bank) { bank.textContent = result.bank; bank.hidden = false; }
+          else { bank.textContent = '匯款帳號會在一個工作日內寄到你的 Email。'; bank.hidden = false; }
+        }
+        (window as any).gtag?.('event', kind === 'order' ? 'hermes_order' : 'hermes_trial', { plan: data.plan });
+        form.hidden = true;
+        successEl.hidden = false;
+        (successEl.querySelector('h2') as HTMLElement | null)?.focus();
+        successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch {
+        fail('網路連線失敗。');
+      }
+    });
+  }
+</script>
