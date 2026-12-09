@@ -5,17 +5,17 @@ import HermesSignup from '../../../components/HermesSignup.astro';
 import { ROUTES } from '../../../i18n/ui';
 ---
 
-<BaseLayout title="遊遊愛馬仕｜免費試用 14 天" description="申請遊遊愛馬仕 AI 工作空間免費試用 14 天：企業專屬租戶、九個營運助理、雲端掛載與瀏覽器代理，到期不自動扣款。" path={ROUTES.hermesTrial} locales={['zh']}>
-  <PageHero eyebrow="遊遊愛馬仕 AI 工作空間" title="遊遊愛馬仕｜免費試用 14 天" lead="免費試用 14 天，功能與正式版相同。我們審核後開通，到期不會自動扣款。" crumbs={[{ label: '方案與價格', path: ROUTES.pricing }, { label: '免費試用' }]} />
+<BaseLayout title="遊遊愛馬仕｜免費試用 14 天" description="遊遊愛馬仕 AI 工作空間免費試用 14 天，填完資料立即開通：企業專屬工作空間、九個營運助理、雲端掛載與瀏覽器代理，到期不自動扣款。" path={ROUTES.hermesTrial} locales={['zh']}>
+  <PageHero eyebrow="遊遊愛馬仕 AI 工作空間" title="遊遊愛馬仕｜免費試用 14 天" lead="填完資料立即開通，免費試用 14 天，到期不會自動扣款。" crumbs={[{ label: '方案與價格', path: ROUTES.pricing }, { label: '免費試用' }]} />
   <section class="section section--tight">
     <div class="container signup-grid">
       <div><HermesSignup kind="trial" /></div>
       <aside class="side">
         <h2>試用怎麼進行</h2>
         <ol>
-          <li>送出申請，我們一個工作日內審核。</li>
-          <li>通過後，登入網址與帳號寄到你的 Email。</li>
-          <li>14 天內功能與正式版相同，成員人數依所選方案。</li>
+          <li>填寫公司與需求資料，送出後立即開通。</li>
+          <li>登入網址、帳號與初始密碼寄到你的 Email，約 5 分鐘後可登入。</li>
+          <li>試用限 1 個工作空間、3 位成員、100 次對話、3 個排程，每家公司一次。</li>
           <li>到期前 7 天寄提醒；不訂閱就暫停，不會自動扣款。</li>
         </ol>
         <p>試用期間的資料到期後保留 30 天，訂閱後接著用。想直接買？<a href="/services/hermes/subscribe">前往訂閱</a>。</p>

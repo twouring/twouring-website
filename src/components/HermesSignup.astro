@@ -1,13 +1,13 @@
 ---
 /**
  * 遊遊愛馬仕 試用申請（kind="trial"）／訂閱下單（kind="order"）表單。
- * 送到 hermes.twouring.com/signup-api/*，只建立申請紀錄；帳號與租戶由遊遊在後台核准（試用）
- * 或確認入帳（訂閱）後才開通。端點可用 PUBLIC_HERMES_SIGNUP_ENDPOINT 覆寫。
+ * 送到 hermes.twouring.com/signup-api/*。試用：資料完整且統編查核通過即自動開通，登入資訊寄到 Email；
+ * 否則轉人工審核。訂閱：遊遊確認入帳後才開通。端點可用 PUBLIC_HERMES_SIGNUP_ENDPOINT 覆寫。
  */
 import Icon from './Icon.astro';
 import { ROUTES } from '../i18n/ui';
 import { company } from '../i18n/company';
-import { HERMES_PLANS, HERMES_TERMS, HERMES_TRIAL_DAYS } from '../data/hermesPlans';
+import { HERMES_PLANS, HERMES_TERMS, HERMES_TRIAL_DAYS, HERMES_PROFILE_OPTIONS as O, HERMES_TRIAL_LIMITS as LIM } from '../data/hermesPlans';
 
 interface Props { kind: 'trial' | 'order' }
 const { kind } = Astro.props;
@@ -41,48 +41,134 @@ const isOrder = kind === 'order';
     </fieldset>
   )}
 
+  <h3 class="group-title">公司</h3>
   <div class="field-row">
     <div class="field">
       <label for="hs-company">公司名稱 <span class="req" aria-hidden="true">*</span></label>
       <input id="hs-company" name="company" required maxlength="100" autocomplete="organization" />
     </div>
-    {isOrder && (
-      <div class="field">
-        <label for="hs-tax">統一編號（開發票用）</label>
-        <input id="hs-tax" name="tax_id" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" />
-      </div>
-    )}
+    <div class="field">
+      <label for="hs-tax">統一編號{isOrder ? '（開發票用）' : ''} {!isOrder && <span class="req" aria-hidden="true">*</span>}</label>
+      <input id="hs-tax" name="tax_id" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required={!isOrder} />
+    </div>
   </div>
+  {!isOrder && (
+    <div class="field-row">
+      <div class="field">
+        <label for="hs-industry">產業 <span class="req" aria-hidden="true">*</span></label>
+        <select id="hs-industry" name="industry" required>
+          <option value="" disabled selected>請選擇</option>
+          {O.industry.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="hs-size">公司人數 <span class="req" aria-hidden="true">*</span></label>
+        <select id="hs-size" name="company_size" required>
+          <option value="" disabled selected>請選擇</option>
+          {O.company_size.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </div>
+    </div>
+  )}
+  {!isOrder && (
+    <div class="field">
+      <label for="hs-site">公司網站</label>
+      <input id="hs-site" name="website" type="url" maxlength="200" placeholder="https://" autocomplete="url" />
+    </div>
+  )}
+
+  <h3 class="group-title">聯絡人</h3>
   <div class="field-row">
     <div class="field">
-      <label for="hs-name">聯絡人姓名 <span class="req" aria-hidden="true">*</span></label>
+      <label for="hs-name">姓名 <span class="req" aria-hidden="true">*</span></label>
       <input id="hs-name" name="name" required maxlength="100" autocomplete="name" />
     </div>
     <div class="field">
-      <label for="hs-phone">電話</label>
-      <input id="hs-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" />
+      <label for="hs-phone">電話 {!isOrder && <span class="req" aria-hidden="true">*</span>}</label>
+      <input id="hs-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" required={!isOrder} />
     </div>
   </div>
+  {!isOrder && (
+    <div class="field-row">
+      <div class="field">
+        <label for="hs-title">職稱 <span class="req" aria-hidden="true">*</span></label>
+        <input id="hs-title" name="title" required maxlength="100" autocomplete="organization-title" />
+      </div>
+      <div class="field">
+        <label for="hs-dept">部門 <span class="req" aria-hidden="true">*</span></label>
+        <input id="hs-dept" name="department" required maxlength="100" />
+      </div>
+    </div>
+  )}
   <div class="field">
     <label for="hs-email">公司 Email（登入帳號） <span class="req" aria-hidden="true">*</span></label>
     <input id="hs-email" name="email" type="email" required maxlength="254" autocomplete="email" />
   </div>
+
+  {!isOrder && (
+    <>
+      <h3 class="group-title">導入需求</h3>
+      <div class="field-row">
+      <div class="field">
+        <label for="hs-role">你在採購中的角色 <span class="req" aria-hidden="true">*</span></label>
+        <select id="hs-role" name="role" required>
+          <option value="" disabled selected>請選擇</option>
+          {O.role.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="hs-timeline">預計導入時間 <span class="req" aria-hidden="true">*</span></label>
+        <select id="hs-timeline" name="timeline" required>
+          <option value="" disabled selected>請選擇</option>
+          {O.timeline.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </div>
+      </div>
+      <fieldset class="field">
+        <legend>目前使用的 AI 工具（可複選） <span class="req" aria-hidden="true">*</span></legend>
+        <div class="check-pick">
+          {O.ai_tools.map((o) => <label class="check-opt"><input type="checkbox" name="ai_tools" value={o} /><span>{o}</span></label>)}
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="hs-use">想先交給 AI 處理的工作 <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="hs-use" name="use_case" rows="3" maxlength="1000" required placeholder="例如：客戶詢價信整理成報價草稿、每週業績報表"></textarea>
+      </div>
+      <div class="field-row">
+      <div class="field">
+        <label for="hs-source">從哪裡知道遊遊愛馬仕 <span class="req" aria-hidden="true">*</span></label>
+        <select id="hs-source" name="source" required>
+          <option value="" disabled selected>請選擇</option>
+          {O.source.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </div>
+      <fieldset class="field">
+          <legend>需要 30 分鐘導入說明嗎？ <span class="req" aria-hidden="true">*</span></legend>
+          <div class="term-pick">
+            <label class="term-opt"><input type="radio" name="wants_call" value="是" required /><span>需要</span></label>
+            <label class="term-opt"><input type="radio" name="wants_call" value="否" required /><span>先自己試</span></label>
+          </div>
+        </fieldset>
+      </div>
+    </>
+  )}
   <div class="field">
-    <label for="hs-note">{isOrder ? '備註（例如：發票抬頭、要續約的工作空間）' : '想用 AI 處理哪些工作？'}</label>
-    <textarea id="hs-note" name="note" rows="3" maxlength="1000"></textarea>
+    <label for="hs-note">{isOrder ? '備註（例如：發票抬頭、要續約的工作空間）' : '其他想讓我們知道的事'}</label>
+    <textarea id="hs-note" name="note" rows="2" maxlength="1000"></textarea>
   </div>
+  {!isOrder && <p class="limits">試用 {HERMES_TRIAL_DAYS} 天：1 個工作空間、最多 {LIM.seats} 位成員、{LIM.chats} 次對話、{LIM.crons} 個排程。每家公司限試用一次，到期不會自動扣款。</p>}
   <label class="consent">
     <input type="checkbox" name="agree" required />
-    <span>我已閱讀並同意 <a href={ROUTES.terms}>服務條款</a> 與 <a href={ROUTES.privacy}>隱私權政策</a></span>
+    <span>我已閱讀並同意 <a href={ROUTES.terms}>服務條款</a> 與 <a href={ROUTES.privacy}>隱私權政策</a>，並同意遊遊依所填資料與我聯絡、提供導入建議</span>
   </label>
-  <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
-  <button type="submit" class="btn btn--primary btn--lg btn--block" id="hs-submit">{isOrder ? '送出訂單' : `申請免費試用 ${HERMES_TRIAL_DAYS} 天`}</button>
+  <input type="text" name="hp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true" />
+  <button type="submit" class="btn btn--primary btn--lg btn--block" id="hs-submit">{isOrder ? '送出訂單' : `立即開始免費試用 ${HERMES_TRIAL_DAYS} 天`}</button>
   <p class="form-status" id="hs-status" role="status" aria-live="polite"></p>
 </form>
 
 <div class="form-success" id="hs-success" hidden>
   <span class="success-icon" aria-hidden="true"><Icon name="check" size={30} /></span>
-  <h2 tabindex="-1">{isOrder ? '訂單已送出' : '已收到試用申請'}</h2>
+  <h2 tabindex="-1">{isOrder ? '訂單已送出' : '試用已開通'}</h2>
   {isOrder ? (
     <div>
       <p>訂單編號 <strong id="hs-order"></strong>，應付金額 <strong id="hs-amount"></strong>（含稅）。</p>
@@ -90,7 +176,10 @@ const isOrder = kind === 'order';
       <p>請以銀行轉帳或 ATM 付款，並在轉帳備註填寫訂單編號。我們確認入帳後一個工作日內開通，並開立電子發票；開通信會寄到你填的 Email。</p>
     </div>
   ) : (
-    <p>我們會在一個工作日內審核，通過後把登入網址與帳號寄到你的 Email。試用 {HERMES_TRIAL_DAYS} 天免費，到期不會自動扣款。</p>
+    <div>
+      <p id="hs-trial-ok">登入網址、帳號與初始密碼已寄到你的 Email。工作空間約需 5 分鐘建立，收到信就可以登入。</p>
+      <p id="hs-trial-review" hidden>資料已收到。我們會在一個工作日內確認後開通，登入資訊會寄到你的 Email。</p>
+    </div>
   )}
   <p class="muted">有問題請來信 <a href={`mailto:${company.email}`}>{company.email}</a>。</p>
 </div>
@@ -103,6 +192,12 @@ const isOrder = kind === 'order';
   input:not([type=radio]):not([type=checkbox]), textarea { width: 100%; padding: 0.75rem 0.9rem; border: 1px solid var(--c-line); border-radius: var(--radius-md, 10px); font: inherit; background: #fff; }
   input:focus-visible, textarea:focus-visible { outline: 2px solid var(--c-accent-strong); outline-offset: 1px; }
   .req { color: var(--c-accent-strong); }
+  .group-title { font-size: var(--fs-500, 1.1rem); margin: 0.6rem 0 -0.2rem; padding-top: 0.6rem; border-top: 1px solid var(--c-line); }
+  select { width: 100%; padding: 0.75rem 0.9rem; border: 1px solid var(--c-line); border-radius: var(--radius-md, 10px); font: inherit; background: #fff; }
+  .check-pick { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .check-opt { display: flex; gap: 0.45rem; align-items: center; padding: 0.55rem 0.85rem; border: 1px solid var(--c-line); border-radius: 999px; background: #fff; cursor: pointer; font-weight: 400 !important; }
+  .check-opt:has(input:checked) { border-color: var(--c-accent-strong); box-shadow: 0 0 0 1px var(--c-accent-strong); }
+  .limits { padding: 0.8rem 1rem; background: var(--c-surface); border-radius: var(--radius-md, 10px); color: var(--c-muted); }
   .plan-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
   .term-pick { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .plan-opt, .term-opt { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.85rem 1rem; border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: #fff; cursor: pointer; font-weight: 400 !important; }
@@ -136,6 +231,14 @@ const isOrder = kind === 'order';
     const wanted = new URLSearchParams(location.search).get('plan');
     const pre = wanted && form.querySelector<HTMLInputElement>(`input[name=plan][value="${CSS.escape(wanted)}"]`);
     if (pre) pre.checked = true;
+    // 來源追蹤：第一次進站的 UTM／點擊 ID 與來源頁，存在這個分頁，送出時一起帶
+    if (!sessionStorage.getItem('hs-utm')) {
+      const q = new URLSearchParams(location.search), utm: Record<string, string> = {};
+      for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid']) if (q.get(k)) utm[k] = q.get(k)!;
+      if (document.referrer && !document.referrer.startsWith(location.origin)) utm.referrer = document.referrer;
+      utm.landing = location.pathname;
+      sessionStorage.setItem('hs-utm', JSON.stringify(utm));
+    }
     const picked = (name: string) => form.querySelector<HTMLInputElement>(`input[name=${name}]:checked`);
     const updateTotal = () => {
       if (!totalEl) return;
@@ -152,8 +255,15 @@ const isOrder = kind === 'order';
       if (!form.checkValidity()) { form.reportValidity(); return; }
       const fd = new FormData(form);
       const data: Record<string, unknown> = {};
-      for (const k of ['company', 'tax_id', 'name', 'phone', 'email', 'note', 'website', 'plan']) {
+      const tools = fd.getAll('ai_tools').map(String);
+      if (kind === 'trial' && !tools.length) { statusEl.classList.add('error'); statusEl.textContent = '請勾選目前使用的 AI 工具（沒有就選「尚未使用」）。'; return; }
+      for (const k of ['company', 'tax_id', 'name', 'phone', 'email', 'note', 'hp', 'plan', 'title', 'department', 'industry',
+                       'company_size', 'role', 'timeline', 'use_case', 'source', 'website', 'wants_call']) {
         if (fd.has(k)) data[k] = String(fd.get(k) || '').trim();
+      }
+      if (kind === 'trial') {
+        data.ai_tools = tools;
+        data.utm = JSON.parse(sessionStorage.getItem('hs-utm') || '{}');
       }
       if (fd.has('term')) data.term = Number(fd.get('term'));
       data.agree = fd.get('agree') === 'on';
@@ -172,6 +282,11 @@ const isOrder = kind === 'order';
         const res = await fetch(form.dataset.endpoint || '', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         const result = await res.json().catch(() => null);
         if (!res.ok || !result?.ok) return fail(result?.error || '送出失敗。');
+        if (kind === 'trial' && result.status !== 'approved') {
+          document.getElementById('hs-trial-ok')!.hidden = true;
+          document.getElementById('hs-trial-review')!.hidden = false;
+          successEl.querySelector('h2')!.textContent = '已收到試用申請';
+        }
         if (kind === 'order') {
           document.getElementById('hs-order')!.textContent = result.order_no || '';
           document.getElementById('hs-amount')!.textContent = money(result.amount || 0);
