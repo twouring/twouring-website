@@ -1,8 +1,8 @@
 ---
 /**
  * 遊遊愛馬仕 試用申請（kind="trial"）／訂閱下單（kind="order"）表單。
- * 送到 hermes.twouring.com/signup-api/*。試用：資料完整且統編查核通過即自動開通，登入資訊寄到 Email；
- * 否則轉人工審核。訂閱：遊遊確認入帳後才開通。端點可用 PUBLIC_HERMES_SIGNUP_ENDPOINT 覆寫。
+ * 送到 hermes.twouring.com/signup-api/*。送出前先取挑戰碼並算工作量證明（擋機器人）。
+ * 試用：送出後輸入 Email 驗證碼（第二階段），驗證通過且統編查核通過即自動開通；否則轉人工審核。訂閱：遊遊確認入帳後才開通。端點可用 PUBLIC_HERMES_SIGNUP_ENDPOINT 覆寫。
  */
 import Icon from './Icon.astro';
 import { ROUTES } from '../i18n/ui';
@@ -16,7 +16,7 @@ const endpoint = `${BASE}/${kind}`;
 const isOrder = kind === 'order';
 ---
 
-<form id="hs-form" class="hs-form" data-endpoint={endpoint} data-kind={kind} data-email={company.email} novalidate>
+<form id="hs-form" class="hs-form" data-endpoint={endpoint} data-base={BASE} data-kind={kind} data-email={company.email} novalidate>
   <fieldset class="field">
     <legend>選擇方案 <span class="req" aria-hidden="true">*</span></legend>
     <div class="plan-pick">
@@ -166,6 +166,19 @@ const isOrder = kind === 'order';
   <p class="form-status" id="hs-status" role="status" aria-live="polite"></p>
 </form>
 
+{!isOrder && (
+  <form id="hs-verify" class="hs-form verify-box" hidden novalidate>
+    <h2 tabindex="-1">輸入 Email 驗證碼</h2>
+    <p>我們已寄出 6 位數驗證碼到 <strong id="hs-verify-email"></strong>，15 分鐘內有效。沒收到請檢查垃圾郵件匣。</p>
+    <div class="field">
+      <label for="hs-code">驗證碼 <span class="req" aria-hidden="true">*</span></label>
+      <input id="hs-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+    </div>
+    <button type="submit" class="btn btn--primary btn--lg btn--block" id="hs-verify-submit">驗證並開通試用</button>
+    <p class="form-status" id="hs-verify-status" role="status" aria-live="polite"></p>
+  </form>
+)}
+
 <div class="form-success" id="hs-success" hidden>
   <span class="success-icon" aria-hidden="true"><Icon name="check" size={30} /></span>
   <h2 tabindex="-1">{isOrder ? '訂單已送出' : '試用已開通'}</h2>
@@ -213,6 +226,8 @@ const isOrder = kind === 'order';
   .success-icon { color: var(--c-accent-strong); }
   .bank { white-space: pre-line; padding: 0.9rem 1rem; background: var(--c-surface); border-radius: var(--radius-md, 10px); }
   .muted { color: var(--c-muted); }
+  .verify-box { padding: clamp(1.4rem, 3vw, 2rem); border: 1px solid var(--c-line); border-radius: var(--radius-lg); background: #fff; }
+  #hs-code { font-size: 1.5rem; letter-spacing: 0.4em; text-align: center; max-width: 14rem; }
   @media (max-width: 720px) { .plan-pick, .field-row { grid-template-columns: 1fr; } }
 </style>
 
@@ -223,6 +238,24 @@ const isOrder = kind === 'order';
   const successEl = document.getElementById('hs-success');
   const totalEl = document.getElementById('hs-total');
   const money = (n: number) => 'NT$ ' + n.toLocaleString('en-US');
+
+  // 機器人阻擋：載入頁面就向 portal 取挑戰碼；送出前算工作量證明（sha256(token:nonce) 前導零位元數 ≥ bits）。
+  // 伺服器另外檢查挑戰碼一次性、拿到後至少數秒才送出、每 IP 次數上限；試用再加 Email 驗證碼。
+  type Challenge = { token: string; bits: number };
+  // 取到挑戰碼就在背景開始算，填表期間算完，送出時通常不用等
+  let challengeP: Promise<Challenge & { nonce: string }> | null = null;
+  const getChallenge = (base: string) =>
+    (challengeP ??= fetch(base + '/challenge')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('challenge'))))
+      .then(async (c: Challenge) => ({ ...c, nonce: await solve(c) })));
+  const zeroBits = (b: Uint8Array) => { let n = 0; for (const x of b) { if (x) return n + Math.clz32(x) - 24; n += 8; } return n; };
+  async function solve(c: Challenge) {
+    const enc = new TextEncoder();
+    for (let i = 0; ; i++) {
+      const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(`${c.token}:${i}`)));
+      if (zeroBits(h) >= c.bits) return String(i);
+    }
+  }
 
   if (form && statusEl && submitBtn && successEl) {
     const kind = form.dataset.kind;
@@ -247,6 +280,8 @@ const isOrder = kind === 'order';
     };
     form.addEventListener('change', updateTotal);
     updateTotal();
+    const base = form.dataset.base || '';
+    getChallenge(base).catch(() => { challengeP = null; });  // 先取，算工作量的時間跟填表時間重疊
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -279,9 +314,20 @@ const isOrder = kind === 'order';
         submitBtn.textContent = label;
       };
       try {
+        submitBtn.textContent = '安全驗證中⋯';
+        const c = await getChallenge(base);
+        data.token = c.token;
+        data.nonce = c.nonce;
+        challengeP = null;  // 挑戰碼一次性：失敗重送要拿新的
+        submitBtn.textContent = '送出中⋯';
         const res = await fetch(form.dataset.endpoint || '', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         const result = await res.json().catch(() => null);
-        if (!res.ok || !result?.ok) return fail(result?.error || '送出失敗。');
+        if (!res.ok || !result?.ok) { getChallenge(base).catch(() => { challengeP = null; }); return fail(result?.error || '送出失敗。'); }
+        if (kind === 'trial' && result.status === 'verify') {
+          form.hidden = true;
+          showVerify(result.ticket, result.email || String(data.email));
+          return;
+        }
         if (kind === 'trial' && result.status !== 'approved') {
           document.getElementById('hs-trial-ok')!.hidden = true;
           document.getElementById('hs-trial-review')!.hidden = false;
@@ -294,13 +340,66 @@ const isOrder = kind === 'order';
           if (result.bank) { bank.textContent = result.bank; bank.hidden = false; }
           else { bank.textContent = '匯款帳號會在一個工作日內寄到你的 Email。'; bank.hidden = false; }
         }
-        (window as any).gtag?.('event', kind === 'order' ? 'hermes_order' : 'hermes_trial', { plan: data.plan });
-        form.hidden = true;
-        successEl.hidden = false;
-        (successEl.querySelector('h2') as HTMLElement | null)?.focus();
-        successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        done(result, String(data.plan));
       } catch {
+        challengeP = null;
         fail('網路連線失敗。');
+      }
+    });
+
+    function done(result: any, plan: string) {
+      if (kind === 'trial' && result.status !== 'approved') {
+        document.getElementById('hs-trial-ok')!.hidden = true;
+        document.getElementById('hs-trial-review')!.hidden = false;
+        successEl!.querySelector('h2')!.textContent = '已收到試用申請';
+      }
+      (window as any).gtag?.('event', kind === 'order' ? 'hermes_order' : 'hermes_trial', { plan });
+      form!.hidden = true;
+      verifyForm && (verifyForm.hidden = true);
+      successEl!.hidden = false;
+      (successEl!.querySelector('h2') as HTMLElement | null)?.focus();
+      successEl!.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // 第二階段：Email 驗證碼
+    const verifyForm = document.getElementById('hs-verify') as HTMLFormElement | null;
+    const verifyStatus = document.getElementById('hs-verify-status');
+    const verifyBtn = document.getElementById('hs-verify-submit') as HTMLButtonElement | null;
+    let ticket = '', plan = '';
+    function showVerify(t: string, email: string) {
+      ticket = t; plan = String(picked('plan')?.value || '');
+      document.getElementById('hs-verify-email')!.textContent = email;
+      verifyForm!.hidden = false;
+      (verifyForm!.querySelector('h2') as HTMLElement).focus();
+      verifyForm!.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (document.getElementById('hs-code') as HTMLInputElement).focus();
+    }
+    verifyForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!verifyForm.checkValidity()) { verifyForm.reportValidity(); return; }
+      verifyStatus!.textContent = '';
+      verifyStatus!.classList.remove('error');
+      verifyBtn!.disabled = true;
+      const code = (document.getElementById('hs-code') as HTMLInputElement).value.trim();
+      try {
+        const res = await fetch(base + '/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticket, code }) });
+        const result = await res.json().catch(() => null);
+        if (!res.ok || !result?.ok) {
+          verifyStatus!.classList.add('error');
+          verifyStatus!.textContent = result?.error || '驗證失敗，請再試一次。';
+          if (/過期|太多/.test(result?.error || '')) {  // 要重填：回到表單
+            verifyForm.hidden = true; form!.hidden = false;
+            statusEl!.classList.add('error'); statusEl!.textContent = result.error;
+            submitBtn!.disabled = false; submitBtn!.textContent = '重新送出';
+          }
+          return;
+        }
+        done(result, plan);
+      } catch {
+        verifyStatus!.classList.add('error');
+        verifyStatus!.textContent = '網路連線失敗，請再試一次。';
+      } finally {
+        verifyBtn!.disabled = false;
       }
     });
   }
