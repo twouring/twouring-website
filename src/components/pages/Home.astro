@@ -429,7 +429,7 @@ import WebinarPromo from '../WebinarPromo.astro';
       <div class="grid grid--4 entry-grid">
         {products.map((p) => (
           <a class="card card--link entry-card" href={lp(p.page)} data-cta={`home_product_${p.slug}`}>
-            <span class="entry-icon"><Icon name={p.icon} size={26} /></span>
+            <span class="entry-icon entry-icon--logo"><img src={p.logo} alt="" width="40" height="40" loading="lazy" /></span>
             <h4>{p.text[lang].name}</h4>
             <p>{p.text[lang].tagline}</p>
             <span class="entry-go">{productLabels[lang].more} <Icon name="arrow" size={18} /></span>
@@ -558,6 +558,8 @@ import WebinarPromo from '../WebinarPromo.astro';
   .entry-grid { gap: 1.2rem; }
   .entry-card { display: flex; flex-direction: column; gap: 0.6rem; }
   .entry-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius); background: var(--grad-soft); color: var(--c-accent-strong); margin-bottom: 0.4rem; }
+  .entry-icon--logo { background: #fff; border: 1px solid var(--c-line); }
+  .entry-icon--logo img { width: 40px; height: 40px; }
   .entry-card h4 { font-size: var(--fs-600); }
   .entry-card p { color: var(--c-muted); }
   .entry-go { margin-top: auto; padding-top: 0.6rem; display: inline-flex; align-items: center; gap: 0.4em; color: var(--c-accent-strong); font-family: var(--font-head); font-weight: 700; }

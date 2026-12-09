@@ -65,7 +65,7 @@ const jsonLd = [
           return (
             <article class="card prod-card" id={p.slug}>
               <div class="prod-head">
-                <span class="prod-icon"><Icon name={p.icon} size={26} /></span>
+                <span class="prod-icon"><img src={p.logo} alt="" width="40" height="40" loading="lazy" /></span>
                 <div>
                   <h2>{d.name}</h2>
                   <p class="prod-tagline">{d.tagline}</p>
@@ -93,7 +93,8 @@ const jsonLd = [
   .prod-grid { gap: 1.2rem; }
   .prod-card { display: flex; flex-direction: column; gap: 0.8rem; scroll-margin-top: 90px; }
   .prod-head { display: flex; gap: 0.9rem; align-items: center; }
-  .prod-icon { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: var(--radius); background: var(--grad-soft); color: var(--c-accent-strong); }
+  .prod-icon { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: var(--radius); background: #fff; border: 1px solid var(--c-line); color: var(--c-accent-strong); }
+  .prod-icon img { width: 40px; height: 40px; }
   .prod-head h2 { font-size: var(--fs-500, 1.4rem); }
   .prod-tagline { color: var(--c-muted); font-weight: 600; }
   .prod-desc { color: var(--c-ink); }

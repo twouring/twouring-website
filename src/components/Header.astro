@@ -92,7 +92,8 @@ const a11y = {
           </a>
           <div class="mega mega--small mega--products">
             {products.map((p) => (
-              <a class="mega-item" href={prodHref(p)} data-cta={`nav_product_${p.slug}`}>
+              <a class="mega-item mega-item--prod" href={prodHref(p)} data-cta={`nav_product_${p.slug}`}>
+                <img class="mega-logo" src={p.logo} alt="" width="32" height="32" />
                 <span class="mega-title">{p.text[lang].name}</span>
                 <span class="mega-desc">{p.text[lang].tagline}</span>
               </a>
@@ -236,6 +237,8 @@ const a11y = {
   .mega--small .mega-item { padding: 0.75em 0.9em; }
   .mega-item { display: grid; gap: 0.16rem; padding: 0.7em; border-radius: var(--radius); color: var(--c-ink-strong); }
   .mega-item:hover { background: var(--c-surface-warm); }
+  .mega-item--prod { grid-template-columns: 32px 1fr; column-gap: 0.7rem; align-items: center; }
+  .mega-item--prod .mega-logo { grid-row: span 2; width: 32px; height: 32px; }
   .mega-title { font-family: var(--font-head); font-weight: 700; }
   .mega-desc { font-size: 0.85rem; color: var(--c-muted); }
   .mega-all { grid-column: 1 / -1; padding: 0.75em 0.7em 0 0.7em; font-weight: 700; font-family: var(--font-head); color: var(--c-accent-strong); border-top: 1px solid var(--c-line); margin-top: 0.1rem; }

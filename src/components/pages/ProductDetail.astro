@@ -36,6 +36,7 @@ const jsonLd = [{
 ---
 <BaseLayout title={`${d.name}｜${d.tagline}`} description={d.desc} path={p.page} jsonLd={jsonLd}>
   <PageHero eyebrow={L.group} title={d.name} lead={d.lead} crumbs={[{ label: L.group, path: ROUTES.products }, { label: d.name }]}>
+    <img class="prod-logo" src={p.logo.replace('.svg', '-logo.svg')} alt={d.name} height="56" />
     <p class="prod-tagline">{d.tagline}</p>
     <div class="prod-actions">
       <a class="btn btn--primary" href={appHref} target={p.appExternal ? '_blank' : undefined} rel={p.appExternal ? 'noopener' : undefined} data-cta={`product_${slug}_app`}>{d.appCta} <Icon name="arrow" size={18} /></a>
@@ -121,6 +122,7 @@ const jsonLd = [{
 </script>
 
 <style>
+  .prod-logo { display: block; height: 56px; width: auto; max-width: 100%; margin-top: 1rem; }
   .prod-tagline { font-weight: 700; color: var(--c-ink-strong); margin-top: 0.6rem; }
   .prod-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; }
   .prod-price { display: inline-grid; gap: 0.1rem; margin-top: 1rem; padding: 0.6rem 0.9rem; background: #fff; border-radius: var(--radius); font-weight: 700; color: var(--c-ink-strong); }

@@ -28,6 +28,8 @@ interface ProductText {
 export interface Product {
   slug: ProductSlug;
   icon: string;
+  /** 產品符號（遊遊家族 logo，2026-12-09） */
+  logo: string;
   /** 官網介紹頁（站內路徑）。愛馬仕沿用既有服務頁。 */
   page: string;
   /** 產品本身（介紹頁的主按鈕）；null＝介紹頁內嵌建立表單（短網址） */
@@ -42,6 +44,7 @@ export const products: Product[] = [
   {
     slug: 'hermes',
     icon: 'ai',
+    logo: '/brand/products/hermes.svg',
     page: '/services/hermes',
     appUrl: '/services/hermes/pricing',
     appExternal: false,
@@ -78,6 +81,7 @@ export const products: Product[] = [
   {
     slug: 'sign',
     icon: 'doc',
+    logo: '/brand/products/sign.svg',
     page: '/products/sign',
     appUrl: 'https://sign.twouring.com/signup',
     appExternal: true,
@@ -154,6 +158,7 @@ export const products: Product[] = [
   {
     slug: 'go',
     icon: 'route',
+    logo: '/brand/products/go.svg',
     page: '/products/go',
     appUrl: null,
     appExternal: false,
@@ -226,6 +231,7 @@ export const products: Product[] = [
   {
     slug: 'ackbird',
     icon: 'globe',
+    logo: '/brand/products/ackbird.svg',
     page: '/products/ackbird',
     appUrl: 'https://ackbird.twouring.com/',
     appExternal: true,
