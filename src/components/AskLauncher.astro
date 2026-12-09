@@ -8,48 +8,43 @@ const copy = {
   en: { label: '小遊', hint: 'Services, pricing and getting started' },
   ja: { label: '小遊', hint: 'サービス・料金・進め方を質問' },
 }[lang];
-const closeLabel = { zh: '關閉', en: 'Close', ja: '閉じる' }[lang];
 const href = `https://ask.twouring.com/${lang === 'zh' ? '' : `?lang=${lang}`}`;
 ---
 
 <a class="ask-launcher" href={href} target="_blank" rel="noopener" data-cta="site_smart_assistant" data-ask-src={`https://ask.twouring.com/?lang=${lang}&embed=1`} aria-label={`${copy.label}：${copy.hint}`} aria-haspopup="dialog" aria-controls="ask-panel" aria-expanded="false">
-  <span class="ask-launcher__icon"><Icon name="chat" size={21} /></span>
+  <span class="ask-launcher__icon"><span class="ask-launcher__chat"><Icon name="chat" size={21} /></span><span class="ask-launcher__close" aria-hidden="true">✕</span></span>
   <span class="ask-launcher__copy"><strong>{copy.label}</strong><small>{copy.hint}</small></span>
 </a>
 
-<div class="ask-panel" id="ask-panel" role="dialog" aria-modal="false" aria-label={copy.label} hidden>
-  <div class="ask-panel__bar">
-    <strong>{copy.label}</strong>
-    <button type="button" class="ask-panel__close" aria-label={closeLabel}>×</button>
-  </div>
-  <div class="ask-panel__body"></div>
-</div>
+<div class="ask-panel" id="ask-panel" role="dialog" aria-modal="false" aria-label={copy.label} hidden></div>
 
 <script>
   const launcher = document.querySelector<HTMLAnchorElement>('.ask-launcher');
   const panel = document.getElementById('ask-panel');
   if (launcher && panel) {
-    const body = panel.querySelector('.ask-panel__body')!;
-    const closeBtn = panel.querySelector<HTMLButtonElement>('.ask-panel__close')!;
+    const src = launcher.dataset.askSrc || launcher.href;
+    const origin = new URL(src).origin;
     const setOpen = (open: boolean) => {
-      if (open && !body.querySelector('iframe')) {
+      if (open && !panel.querySelector('iframe')) {
         const f = document.createElement('iframe');
-        f.src = launcher.dataset.askSrc || launcher.href;
+        f.src = src;
         f.title = panel.getAttribute('aria-label') || '小遊';
         f.allow = 'clipboard-write';
-        body.appendChild(f);
+        panel.appendChild(f);
       }
       panel.hidden = !open;
       launcher.setAttribute('aria-expanded', String(open));
       document.documentElement.classList.toggle('ask-open', open);
-      if (open) closeBtn.focus(); else launcher.focus();
+      if (open) panel.querySelector('iframe')?.focus(); else launcher.focus();
     };
     launcher.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // 保留另開分頁
       e.preventDefault();
       setOpen(panel.hidden);
     });
-    closeBtn.addEventListener('click', () => setOpen(false));
+    window.addEventListener('message', (e) => {
+      if (e.origin === origin && e.data && e.data.type === 'ask:close') setOpen(false);
+    });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });
   }
 </script>
@@ -79,26 +74,25 @@ const href = `https://ask.twouring.com/${lang === 'zh' ? '' : `?lang=${lang}`}`;
   .ask-panel {
     position: fixed;
     right: clamp(1rem, 3vw, 2rem);
-    bottom: calc(5rem + env(safe-area-inset-bottom));
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
     z-index: 1000;
-    display: flex;
-    flex-direction: column;
     width: min(400px, calc(100vw - 2rem));
-    height: min(640px, calc(100vh - 7rem));
-    border: 1px solid rgba(0,0,0,0.08);
-    border-radius: 18px;
+    height: min(680px, calc(100vh - 7.5rem));
+    border-radius: var(--radius-lg, 22px);
     background: #fff;
-    box-shadow: 0 18px 48px rgba(0,0,0,0.18);
+    box-shadow: 0 24px 64px rgba(21, 23, 26, 0.22), 0 2px 8px rgba(21, 23, 26, 0.08);
     overflow: hidden;
   }
   .ask-panel[hidden] { display: none; }
-  .ask-panel__bar { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.6rem 0.6rem 1rem; background: var(--c-accent-strong); color: #fff; font-family: var(--font-head); }
-  .ask-panel__close { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: rgba(255,255,255,0.18); color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; }
-  .ask-panel__close:hover { background: rgba(255,255,255,0.32); }
-  .ask-panel__body { flex: 1; min-height: 0; }
-  .ask-panel__body :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+  .ask-panel :global(iframe) { display: block; width: 100%; height: 100%; border: 0; }
+  /* 開啟時右下按鈕縮成圓形關閉鈕 */
+  :global(html.ask-open) .ask-launcher { padding: 0.55rem; }
+  :global(html.ask-open) .ask-launcher__copy { display: none; }
+  .ask-launcher__close { display: none; }
+  :global(html.ask-open) .ask-launcher__chat { display: none; }
+  :global(html.ask-open) .ask-launcher__close { display: inline; }
   @media (max-width: 600px) {
-    .ask-panel { inset: 0; width: 100%; height: 100%; height: 100dvh; border-radius: 0; border: 0; }
+    .ask-panel { inset: 0; width: 100%; height: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
     :global(html.ask-open) { overflow: hidden; }
     :global(html.ask-open) .ask-launcher { display: none; }
   }
