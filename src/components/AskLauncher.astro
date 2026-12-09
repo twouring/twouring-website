@@ -4,9 +4,9 @@ import Icon from './Icon.astro';
 
 const lang = getLang(Astro.currentLocale);
 const copy = {
-  zh: { label: '智慧客服', hint: '問服務、價格與合作方式' },
-  en: { label: 'Ask Twouring', hint: 'Services, pricing and getting started' },
-  ja: { label: 'AI に相談', hint: 'サービス・料金・進め方を質問' },
+  zh: { label: '小遊', hint: '問服務、價格與合作方式' },
+  en: { label: '小遊', hint: 'Services, pricing and getting started' },
+  ja: { label: '小遊', hint: 'サービス・料金・進め方を質問' },
 }[lang];
 const href = `https://ask.twouring.com/${lang === 'zh' ? '' : `?lang=${lang}`}`;
 ---
