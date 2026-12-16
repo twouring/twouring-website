@@ -3,9 +3,9 @@ import type { Lang } from '../i18n/company';
 /**
  * 遊遊自有產品（單一來源）：產品總覽、各產品介紹頁、Header、Footer、首頁、llms.txt 共用。
  * 規則（KK 2026-12-09）：每個產品都要有官網介紹頁，站內入口一律先連介紹頁，介紹頁再連到產品本身。
- * 只放已上線、可對外使用的產品；未定名或未定價的（如 Drill）不要加。
+ * 只放已上線、可對外使用的產品。價格未公開的寫「依需求報價」，不要自行填數字。
  */
-export type ProductSlug = 'hermes' | 'sign' | 'go' | 'ackbird';
+export type ProductSlug = 'hermes' | 'sign' | 'go' | 'ackbird' | 'drill';
 
 interface Step { t: string; d: string }
 interface Faq { q: string; a: string }
@@ -298,14 +298,91 @@ export const products: Product[] = [
       },
     },
   },
+  {
+    slug: 'drill',
+    icon: 'target',
+    logo: '/brand/products/drill.svg',
+    page: '/products/drill',
+    appUrl: 'https://drill.twouring.com/',
+    appExternal: true,
+    secondary: { url: 'https://calendar.app.google/73hcBtdZZ6cGRrak9', external: true, label: { zh: '預約 30 分鐘說明', en: 'Book a 30-minute briefing', ja: '30分の説明を予約' } },
+    text: {
+      zh: {
+        name: '遊遊實戰場',
+        tagline: '看得出同仁會不會用 AI 開發',
+        desc: '工程師抽一道題，向一位會刁難的 AI 產品經理問出需求，用自己的 Codex 或 Claude 寫程式，拿資料送驗收。結束後主管拿到一份成效報告：每個人問了什麼、做到哪、卡在哪。',
+        features: ['抽題、問需求、開發、送驗收，全程留下紀錄', '結束後交付給主管的成效報告', '題目全部使用虛構資料', '單場或系列，依需求報價'],
+        price: '依需求報價',
+        appCta: '前往遊遊實戰場',
+        lead: '買了 AI 工具，卻說不出團隊用得好不好。實戰場讓學員在有限時間裡把一道題從需求做到驗收，主管看到的是每個人實際怎麼做，不是課後問卷分數。',
+        who: ['有 5–30 位工程師的企業 IT 部門、醫院資訊部、AI 中心', '想導入 Codex 或 Claude Code，但不確定同仁會不會用的主管', '想訓練新進工程師「先問需求再寫程式」的 SI 或軟體公司'],
+        steps: [
+          { t: '抽題', d: '每位學員抽一道題。題目附虛構資料，需求刻意寫得模糊，跟真實工作一樣。' },
+          { t: '向 AI 產品經理問需求', d: 'AI 產品經理只回答被問到的事，不會主動把規格給你。問到的邊界與口徑會記成決策。' },
+          { t: '用自己的 AI 工具開發並送驗收', d: '學員用 Codex 或 Claude Code 寫程式，拿實際跑出的結果證明符合需求。' },
+          { t: '主管拿到成效報告', d: '提問數、需求數、決策數、驗收通過數，以及講師判讀與下一步建議。' },
+        ],
+        faq: [
+          { q: '會碰到我們公司的資料或原始碼嗎？', a: '不會。題目全部使用虛構資料。演練過程不需要、也不接受公司的原始碼、資料庫結構、個資、帳號密碼或金鑰。' },
+          { q: '這跟一般的 AI 課有什麼不同？', a: '一般課程教工具怎麼用。實戰場讓學員在有限時間裡把一道題從需求做到驗收，留下可以核對的紀錄。主管看到的是每個人實際怎麼做，不是課後問卷分數。' },
+          { q: '學員需要什麼環境？', a: '一台能上網的筆電、瀏覽器、git，以及學員自己的 Codex 或 Claude Code。AI 產品經理用瀏覽器即可，不需要安裝。' },
+          { q: '有公開價格嗎？', a: '沒有價目表。單場實戰與系列實戰都依需求報價。先預約 30 分鐘說明。' },
+        ],
+      },
+      en: {
+        name: 'Twouring Drill',
+        tagline: 'See whether your team can actually ship with AI',
+        desc: 'Each engineer draws a brief, elicits requirements from a demanding AI product manager, builds with their own Codex or Claude, and submits evidence for acceptance. You get a report: what each person asked, how far they got, and where they got stuck.',
+        features: ['Draw a brief, elicit requirements, build, and submit for acceptance — with a full record', 'A performance report for the manager at the end', 'All briefs use fictional data', 'Single session or a series, quoted per engagement'],
+        price: 'Quoted per engagement',
+        appCta: 'Visit Twouring Drill',
+        lead: 'You bought AI tools and still cannot say whether the team uses them well. Drill puts each person through one brief, from requirements to acceptance, in limited time. Managers see what people actually did — not a post-class survey score.',
+        who: ['IT, hospital information, or AI-centre teams with 5–30 engineers', 'Managers rolling out Codex or Claude Code who need to know who can actually use it', 'SI and software firms training new engineers to ask before they code'],
+        steps: [
+          { t: 'Draw a brief', d: 'Each person draws one brief. It comes with fictional data and deliberately fuzzy requirements, like real work.' },
+          { t: 'Ask the AI product manager', d: 'The AI product manager only answers what is asked and does not volunteer the spec. Boundaries and definitions become recorded decisions.' },
+          { t: 'Build with your own AI tools and submit', d: 'People write code with Codex or Claude Code and prove the result against the brief. Misses are sent back.' },
+          { t: 'The manager gets a report', d: 'Questions asked, requirements elicited, decisions, acceptance passes, plus the instructor’s reading and next steps.' },
+        ],
+        faq: [
+          { q: 'Will you touch our source code or data?', a: 'No. All briefs use fictional data. We do not need or accept your source code, database schema, personal data, passwords or keys.' },
+          { q: 'How is this different from an AI course?', a: 'A course teaches the tools. Drill makes people take one brief from requirements to acceptance in limited time and leaves a record you can check. You see what each person actually did, not a survey score.' },
+          { q: 'What do participants need?', a: 'A laptop with internet, a browser, git, and their own Codex or Claude Code. The AI product manager runs in the browser; nothing extra to install.' },
+          { q: 'Is there a public price list?', a: 'No. Single sessions and series are quoted per engagement. Start with a 30-minute briefing.' },
+        ],
+      },
+      ja: {
+        name: 'Twouring Drill（遊遊實戰場）',
+        tagline: 'AIで開発できるかどうかを、実際にやらせてみる',
+        desc: 'エンジニアが題を1問引き、厳しいAIプロダクトマネージャーに要件を聞き出し、自分の Codex や Claude で実装し、結果を持って検収します。終了後、誰が何を聞き、どこまででき、どこで詰まったかのレポートが届きます。',
+        features: ['題を引き、要件を聞き、実装し、検収する。過程はすべて記録', '終了後、管理者向けの成果レポートを納品', '題はすべて架空データ', '1回または連続開催。いずれもお見積り'],
+        price: 'ご相談のうえお見積り',
+        appCta: '遊遊實戰場へ',
+        lead: 'AIツールを入れても、チームが使いこなせているか言えません。實戰場は限られた時間で、題を1問、要件から検収までやらせます。管理者が見るのは事後アンケートではなく、各自が実際にやった記録です。',
+        who: ['エンジニアが5〜30人の企業IT、病院情報部門、AIセンター', 'Codex や Claude Code を入れるが、誰が使えるか分からない管理者', '新人が「まず要件を聞いてから書く」ことを学ぶSI・ソフトウェア会社'],
+        steps: [
+          { t: '題を引く', d: '各自が1問引きます。架空データ付きで、要件はわざと曖昧です。実業務と同じです。' },
+          { t: 'AIプロダクトマネージャーに聞く', d: '聞かれたことだけ答え、仕様は自分からは出しません。境界と定義は意思決定として記録します。' },
+          { t: '自分のAIツールで実装し、検収へ', d: 'Codex または Claude Code で実装し、実際の出力で要件を証明します。' },
+          { t: '管理者にレポートが届く', d: '質問数、要件数、意思決定数、検収通過数、講師の所見と次の一手。' },
+        ],
+        faq: [
+          { q: '自社のソースコードやデータに触れますか？', a: '触れません。題はすべて架空データです。ソースコード、データベース構造、個人情報、パスワード、鍵は不要で、受け取りもしません。' },
+          { q: '普通のAI研修と何が違いますか？', a: '研修はツールの使い方を教えます。實戰場は限られた時間で、題を1問、要件から検収までやらせ、照合できる記録を残します。管理者が見るのはアンケート点ではなく、各自の実作業です。' },
+          { q: '受講者に必要な環境は？', a: 'ネットに繋がるノートPC、ブラウザ、git、本人の Codex または Claude Code。AIプロダクトマネージャーはブラウザで使え、インストールは不要です。' },
+          { q: '公開料金はありますか？', a: 'ありません。1回開催も連続開催も、ご相談のうえお見積りです。まず30分の説明をご予約ください。' },
+        ],
+      },
+    },
+  },
 ];
 
 export const productBySlug = (slug: ProductSlug) => products.find((p) => p.slug === slug)!;
 
 export const productLabels: Record<Lang, { group: string; overview: string; groupLead: string; more: string }> = {
-  zh: { group: '自有產品', overview: '全部產品', groupLead: '遊遊自己開發、維運的軟體與服務，可直接註冊或申請試用。', more: '了解產品' },
-  en: { group: 'Our products', overview: 'All products', groupLead: 'Software and services Twouring builds and runs itself. Sign up or start a trial directly.', more: 'Learn more' },
-  ja: { group: '自社プロダクト', overview: 'プロダクト一覧', groupLead: 'Twouring が自社で開発・運用するソフトウェアとサービス。すぐに登録・トライアルできます。', more: '詳しく見る' },
+  zh: { group: '自有產品', overview: '全部產品', groupLead: '遊遊自己開發、維運的軟體與服務。', more: '了解產品' },
+  en: { group: 'Our products', overview: 'All products', groupLead: 'Software and services Twouring builds and runs itself.', more: 'Learn more' },
+  ja: { group: '自社プロダクト', overview: 'プロダクト一覧', groupLead: 'Twouring が自社で開発・運用するソフトウェアとサービス。', more: '詳しく見る' },
 };
 
 /** 短網址公開建立 API（console）；可用 PUBLIC_LINKS_ENDPOINT 覆寫。 */

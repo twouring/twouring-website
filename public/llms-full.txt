@@ -52,6 +52,7 @@ Client: 臺東縣政府. Public contract award: NTD 2,400,000. Twouring role: co
 - 遊遊簽 Twouring Sign: free online e-signature service (intro: https://www.twouring.com/products/sign/). Signers need no account; PDF digital signature with keys in a cloud HSM, trusted timestamps, full audit trail, MCP endpoint for AI assistants. Free. https://sign.twouring.com/ (verification: https://sign.twouring.com/trust/)
 - 遊遊短網址 Twouring Go: free short links on go.twouring.com, no sign-in; create them at https://www.twouring.com/products/go/
 - Ackbird: supplier follow-up for US importers; contacts factories in Taiwan, Japan and Vietnam by phone, fax and email and sends a daily PO status report. Free 30-day trial. Intro: https://www.twouring.com/products/ackbird/ , site: https://ackbird.twouring.com/
+- 遊遊實戰場 Twouring Drill: AI development drill for engineering teams. Engineers draw a brief, elicit requirements from an AI product manager, build with their own Codex or Claude, and submit for acceptance; managers receive a performance report. All briefs use fictional data. Quoted per engagement. Intro: https://www.twouring.com/products/drill/ , site: https://drill.twouring.com/
 
 ## Lead advisor
 

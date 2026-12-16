@@ -23,6 +23,7 @@
 - [遊遊簽](https://www.twouring.com/products/sign/): 免費線上電子簽署（https://sign.twouring.com/）；簽署人免註冊、PDF 數位簽章（金鑰存放於雲端 HSM）、時間戳與稽核紀錄、支援 MCP；免費、開放註冊
 - [遊遊短網址](https://www.twouring.com/products/go/): go.twouring.com 短網址，免費、免登入，在介紹頁直接建立
 - [Ackbird](https://www.twouring.com/products/ackbird/): 替美國進口商追蹤台灣、日本、越南工廠的採購單交期，每日報告，30 天免費試用
+- [遊遊實戰場](https://www.twouring.com/products/drill/): 給開發團隊的 AI 實戰演練（https://drill.twouring.com/）；抽題、向 AI 產品經理問需求、用自己的 Codex／Claude 開發並送驗收，結束後交付成效報告；題目使用虛構資料；依需求報價
 
 ## Work
 - [花蓮雲基地營運推廣計畫](https://www.twouring.com/cases/hualien-cloud-base/): 花蓮縣政府得標案；公開契約金額 NTD 5,880,000

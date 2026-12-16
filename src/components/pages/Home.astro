@@ -426,7 +426,7 @@ import WebinarPromo from '../WebinarPromo.astro';
         <p class="eyebrow">{productLabels[lang].group}</p>
         <h2>{productLabels[lang].groupLead}</h2>
       </div>
-      <div class="grid grid--4 entry-grid">
+      <div class="grid grid--3 entry-grid">
         {products.map((p) => (
           <a class="card card--link entry-card" href={lp(p.page)} data-cta={`home_product_${p.slug}`}>
             <span class="entry-icon entry-icon--logo"><img src={p.logo} alt="" width="40" height="40" loading="lazy" /></span>
