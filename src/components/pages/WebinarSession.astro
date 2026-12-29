@@ -22,8 +22,9 @@ const lp = (p: string) => localizePath(p, 'zh');
 const path = sessionPath(s);
 const when = `${fmtDate(s.date, true)} ${s.start}–${s.end}`;
 const isPast = endsAt(s) <= Date.now();
-const isClosed = regClosesAt(s) <= Date.now();   // 前一天中午截止報名
-const others = SESSIONS.filter((x) => x.id !== s.id && regClosesAt(x) > Date.now()).slice(0, 3);
+const isCancelled = !!s.cancelled;
+const isClosed = isCancelled || regClosesAt(s) <= Date.now();   // 已取消，或前一天中午截止報名
+const others = SESSIONS.filter((x) => x.id !== s.id && !x.cancelled && regClosesAt(x) > Date.now()).slice(0, 3);
 const related = d.related.filter((slug) => slug in insights).map((slug) => insights[slug]);
 
 const title = `${fmtDate(s.date)} ${tp.label}：${tp.title}`;
@@ -38,14 +39,14 @@ const eventLd = {
   startDate: `${s.date}T${s.start}:00+08:00`,
   endDate: `${s.date}T${s.end}:00+08:00`,
   eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
-  eventStatus: 'https://schema.org/EventScheduled',
+  eventStatus: isCancelled ? 'https://schema.org/EventCancelled' : 'https://schema.org/EventScheduled',
   location: { '@type': 'VirtualLocation', url: company.siteUrl + lp(path) },
   isAccessibleForFree: true,
   inLanguage: 'zh-Hant-TW',
   image: [company.siteUrl + tp.image.src],
   organizer: { '@id': company.siteUrl + '/#organization' },
   performer: { '@type': 'Person', name: '徐愷（KK）' },
-  offers: { '@type': 'Offer', price: 0, priceCurrency: 'TWD', availability: 'https://schema.org/InStock', url: company.siteUrl + lp(path) + '#register' },
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'TWD', availability: isCancelled ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', url: company.siteUrl + lp(path) + (isCancelled ? '' : '#register') },
 };
 // 加入行事曆（Google Calendar，台北時間轉 UTC）
 const toUtc = (t: string) => new Date(`${s.date}T${t}:00+08:00`).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -67,7 +68,7 @@ const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=$
       <li><span class="fact-k">主講</span><span>徐愷（KK）</span></li>
     </ul>
     {isClosed ? (
-      <p class="past" data-past>{isPast ? '這一場已結束。' : '這一場已截止報名（每場報名至前一天中午 12:00）。'}<a href={lp(WEBINAR_PATH)}>看最近的場次 →</a></p>
+      <p class="past" data-past>{isCancelled ? '這一場已取消，不再受理報名。' : isPast ? '這一場已結束。' : '這一場已截止報名（每場報名至前一天中午 12:00）。'}<a href={lp(WEBINAR_PATH)}>看最近的場次 →</a></p>
     ) : (<>
       <WebinarSeats id={s.id} class="hero-seats" />
       <p class="reg-cutoff">報名至 {fmtDate(new Date(regClosesAt(s) + 8 * 3600_000).toISOString().slice(0, 10))} 中午 12:00 截止</p>

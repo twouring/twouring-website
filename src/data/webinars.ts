@@ -70,6 +70,8 @@ export interface WebinarSession {
   start: string;   // HH:mm
   end: string;
   topic: TopicKey;
+  /** 已取消：不列出、不收報名，場次頁顯示「已取消」 */
+  cancelled?: boolean;
 }
 
 export const SESSIONS: WebinarSession[] = [
@@ -77,7 +79,7 @@ export const SESSIONS: WebinarSession[] = [
   { id: '2026-11-12', date: '2026-11-12', start: '19:30', end: '20:30', topic: 'intro' },     // 四 晚上（加開）
   { id: '2026-11-25', date: '2026-11-25', start: '10:00', end: '11:00', topic: 'intro' },     // 三 上午
   { id: '2026-12-22', date: '2026-12-22', start: '10:00', end: '11:00', topic: 'machinery' }, // 二 上午
-  { id: '2027-01-06', date: '2027-01-06', start: '14:00', end: '15:00', topic: 'labor' },     // 三 下午
+  { id: '2027-01-06', date: '2027-01-06', start: '14:00', end: '15:00', topic: 'labor', cancelled: true }, // 三 下午（KK 2026-12-29 取消）
   { id: '2027-01-21', date: '2027-01-21', start: '19:30', end: '20:30', topic: 'intro' },     // 四 晚上
   { id: '2027-02-16', date: '2027-02-16', start: '19:30', end: '20:30', topic: 'metal' },     // 二 晚上（春節後）
   { id: '2027-03-03', date: '2027-03-03', start: '19:30', end: '20:30', topic: 'machinery' }, // 三 晚上
@@ -108,7 +110,7 @@ export function seatSeed(id: string): number {
 
 /** build 時仍未結束的場次。 */
 /** 還能報名的場次（未過前一天中午）。 */
-export const upcomingSessions = (now = Date.now()) => SESSIONS.filter((s) => regClosesAt(s) > now);
+export const upcomingSessions = (now = Date.now()) => SESSIONS.filter((s) => !s.cancelled && regClosesAt(s) > now);
 
 export const WEBINAR_PATH = '/webinar';
 export const OVERVIEW_IMAGE = { src: '/webinar/overview.webp', alt: '工程人員在廠房內拿平板查看生產資料（示意圖）', credit: '示意圖：Pexels' };
